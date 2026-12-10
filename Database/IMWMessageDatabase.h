@@ -4,7 +4,8 @@
 
 #define SMS_DB_PATH "/var/mobile/Library/SMS/sms.db"
 
-FOUNDATION_EXPORT BOOL IMWFilterSquareEmoji;
+// Remove square emojis (used by Wordle) from the favorites ranking. They still count toward totals
+FOUNDATION_EXPORT BOOL g_filterLikelyWordleEmojis;
 
 @interface IMWEmojiCount : NSObject
 @property (nonatomic, copy, readonly) NSString *emoji;

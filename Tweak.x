@@ -56,8 +56,7 @@
 %new
 - (void)_imw_databaseSnapshotForCurrentYear {
     NSError *error = nil;
-    NSInteger year = [IMWDatabaseSnapshot effectiveCurrentYear];
-    // NSInteger year = 2025;
+    NSInteger year = [IMWDatabaseSnapshot currentYear];
     NSLog(@"[iMessageWrapped] Creating database snapshot for year: %ld", (long)year);
 
     IMWDatabaseSnapshot *snapshot = [IMWDatabaseSnapshot snapshotForYear:year error:&error];

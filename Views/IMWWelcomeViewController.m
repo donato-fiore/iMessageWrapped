@@ -1,5 +1,6 @@
 #import "IMWWelcomeViewController.h"
 #import "IMWContainerViewController.h"
+#import "../Database/IMWDatabaseSnapshot.h"
 
 @implementation IMWWelcomeViewController {
     UIView *_container;
@@ -22,13 +23,15 @@
     [[self view] addSubview:_container];
 
     _titleLabel = [[UILabel alloc] init];
-    _titleLabel.text = @"TITLE"; // @TODO: Localize
+    _titleLabel.text = @"iMessage Wrapped"; // @TODO: Localize
     _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     _titleLabel.font = [UIFont boldSystemFontOfSize:26];
     [_container addSubview:_titleLabel];
 
     _subtitleLabel = [[UILabel alloc] init];
-    _subtitleLabel.text = @"SUBTITLE"; // @TODO: Localize
+    _subtitleLabel.text = self.snapshot.isInProgress
+        ? @"This year, in progress" // @TODO: Localize
+        : [NSString stringWithFormat:@"%ld in review", (long)self.snapshot.year]; // @TODO: Localize
     _subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     _subtitleLabel.numberOfLines = 0;
     _subtitleLabel.font = [UIFont systemFontOfSize:18];

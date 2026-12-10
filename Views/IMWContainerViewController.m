@@ -100,11 +100,18 @@
     formatter.calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
     NSArray<NSString *> *monthNames = formatter.monthSymbols;
 
+    // A year that is still in progress should not chart months that haven't happened yet.
+    NSArray<NSValue *> *monthlyStats = self.snapshot.monthlyMessageStats;
+    if (self.snapshot.isInProgress) {
+        NSInteger elapsedMonths = [[NSCalendar currentCalendar] component:NSCalendarUnitMonth fromDate:[NSDate date]];
+        monthlyStats = [monthlyStats subarrayWithRange:NSMakeRange(0, MIN(monthlyStats.count, (NSUInteger)elapsedMonths))];
+    }
+
     NSMutableArray<NSNumber *> *values = [NSMutableArray array];
     NSMutableArray<NSString *> *descriptions = [NSMutableArray array];
     NSUInteger peak = 0;
     NSInteger highlightedIndex = -1;
-    for (NSValue *value in self.snapshot.monthlyMessageStats) {
+    for (NSValue *value in monthlyStats) {
         IMWMessageStats month;
         [value getValue:&month size:sizeof(month)];
         NSUInteger index = values.count;
@@ -126,7 +133,7 @@
 
     IMWBarChartView *chart = [[IMWBarChartView alloc] initWithFrame:CGRectZero];
     chart.values = values;
-    chart.labels = formatter.veryShortMonthSymbols;
+    chart.labels = [formatter.veryShortMonthSymbols subarrayWithRange:NSMakeRange(0, values.count)];
     chart.highlightedIndex = highlightedIndex;
     chart.isAccessibilityElement = YES;
     chart.accessibilityLabel = @"Monthly message totals";

@@ -3,14 +3,12 @@
 
 @implementation IMWDatabaseSnapshot
 
-+ (NSInteger)effectiveCurrentYear {
-    NSDate *now = [NSDate date];
-    NSCalendar *calendar = [NSCalendar currentCalendar];
-    NSInteger year = [calendar component:NSCalendarUnitYear fromDate:now];
-    NSInteger month = [calendar component:NSCalendarUnitMonth fromDate:now];
-    if (month == 12) return year;
++ (NSInteger)currentYear {
+    return [[NSCalendar currentCalendar] component:NSCalendarUnitYear fromDate:[NSDate date]];
+}
 
-    return year - 1;
+- (BOOL)isInProgress {
+    return self.year == [[self class] currentYear];
 }
 
 + (instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
