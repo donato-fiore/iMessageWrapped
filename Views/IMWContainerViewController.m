@@ -135,9 +135,12 @@
     chart.values = values;
     chart.labels = [formatter.veryShortMonthSymbols subarrayWithRange:NSMakeRange(0, values.count)];
     chart.highlightedIndex = highlightedIndex;
+    chart.emptyMessage = self.snapshot.isInProgress
+        ? @"No messages yet this year"
+        : [NSString stringWithFormat:@"No messages in %ld", (long)self.snapshot.year];
     chart.isAccessibilityElement = YES;
     chart.accessibilityLabel = @"Monthly message totals";
-    chart.accessibilityValue = [descriptions componentsJoinedByString:@", "];
+    chart.accessibilityValue = peak ? [descriptions componentsJoinedByString:@", "] : chart.emptyMessage;
 
     UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[title, chart]];
     page.axis = UILayoutConstraintAxisVertical;
