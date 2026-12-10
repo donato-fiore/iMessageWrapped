@@ -145,9 +145,12 @@ from the EmojiFoundation private framework, which the Makefile links.
 - `limit` caps the returned favorites. A limit of 0 returns no favorites; when
   `total` is requested it still computes the total.
 
-Only `message.text` is read. No attributed-body decoder is included, so emoji
-and text stored only in `attributedBody` are not counted. Attachment and sticker
-content is not analyzed.
+The query reads `message.text` and falls back to decoding `message.attributedBody`
+when the text column is empty. The decoder extracts the primary string from the
+typedstream archive (`Database/IMWAttributedBodyDecoder`), which recovers text
+and emoji on current iOS versions where `text` is often NULL. Attachment and
+sticker content is still not analyzed; decoded attachment placeholders do not
+contain emoji.
 
 ## Model types
 

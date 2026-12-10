@@ -1,4 +1,5 @@
 #import "IMWMessageDatabase.h"
+#import "IMWAttributedBodyDecoder.h"
 #import <sqlite3.h>
 
 BOOL g_filterLikelyWordleEmojis = YES;
@@ -63,6 +64,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 @implementation IMWMessageDatabase {
     sqlite3 *_db;
     NSString *_messageSource;
+    NSString *_messageSourceWithAttributedBody;
 }
 
 - (instancetype)initWithError:(NSError **)error  {
@@ -86,18 +88,10 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
             return YES;
         } error:error]) return nil;
 
-        NSMutableString *source = [NSMutableString stringWithString:
-            @"SELECT rowid AS message_id, is_from_me, handle_id, text, "
-            "CASE WHEN date >= 1000000000000 THEN date / 1000000000 ELSE date END AS seconds "
-            "FROM message WHERE date > 0 AND is_from_me IN (0,1)"];
-        if ([columns containsObject:@"associated_message_type"]) {
-            [source appendString:@" AND COALESCE(associated_message_type, 0) = 0"];
+        _messageSource = [self _messageSourceForColumns:columns includeAttributedBody:NO];
+        if ([columns containsObject:@"attributedbody"]) {
+            _messageSourceWithAttributedBody = [self _messageSourceForColumns:columns includeAttributedBody:YES];
         }
-        if ([columns containsObject:@"item_type"]) {
-            [source appendString:@" AND COALESCE(item_type, 0) = 0"];
-        }
-
-        _messageSource = [source copy];
     }
 
     return self;
@@ -319,6 +313,23 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return success ? @(longest) : nil;
 }
 
+- (NSString *)_messageSourceForColumns:(NSSet<NSString *> *)columns
+                 includeAttributedBody:(BOOL)includeAttributedBody {
+    NSMutableString *source = [NSMutableString stringWithString:
+        @"SELECT rowid AS message_id, is_from_me, handle_id, text"];
+    if (includeAttributedBody) [source appendString:@", attributedBody"];
+    [source appendString:
+        @", CASE WHEN date >= 1000000000000 THEN date / 1000000000 ELSE date END AS seconds "
+         "FROM message WHERE date > 0 AND is_from_me IN (0,1)"];
+    if ([columns containsObject:@"associated_message_type"]) {
+        [source appendString:@" AND COALESCE(associated_message_type, 0) = 0"];
+    }
+    if ([columns containsObject:@"item_type"]) {
+        [source appendString:@" AND COALESCE(item_type, 0) = 0"];
+    }
+    return source;
+}
+
 - (NSString *)_contactInteractionsCTE {
     return [NSString stringWithFormat:
         @"WITH messages AS (%@), interactions AS ("
@@ -345,15 +356,25 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 
     if (limit == 0 && !total) return @[];
 
+    BOOL includeAttributedBody = _messageSourceWithAttributedBody != nil;
+    NSString *source = includeAttributedBody ? _messageSourceWithAttributedBody : _messageSource;
     NSString *query = [NSString stringWithFormat:
-        @"SELECT text FROM (%@) "
+        @"SELECT text%@ FROM (%@) "
          "WHERE is_from_me = 1 AND seconds >= ?1 AND seconds < ?2",
-        _messageSource];
+        includeAttributedBody ? @", attributedBody" : @"", source];
     NSMutableDictionary<NSString *, NSNumber *> *emojiCounts = [NSMutableDictionary dictionary];
 
     __block NSUInteger totalCount = 0;
     BOOL success = [self _executeQuery:query bindings:bounds rowHandler:^BOOL(sqlite3_stmt *stmt) {
         NSString *text = NSStringForColumn(stmt, 0);
+        if (text.length == 0 && includeAttributedBody) {
+            const void *blob = sqlite3_column_blob(stmt, 1);
+            int blobLength = sqlite3_column_bytes(stmt, 1);
+            if (blob && blobLength > 0) {
+                NSData *body = [NSData dataWithBytes:blob length:(NSUInteger)blobLength];
+                text = [IMWAttributedBodyDecoder textFromAttributedBody:body];
+            }
+        }
         if (!text) return YES;
 
         [text enumerateSubstringsInRange:NSMakeRange(0, text.length)
