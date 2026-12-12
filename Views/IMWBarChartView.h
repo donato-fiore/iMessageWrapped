@@ -7,4 +7,7 @@
 @property (nonatomic) NSInteger highlightedIndex; // -1 for none
 @property (nonatomic, copy) NSString *emptyMessage; // Shown when every value is zero
 
+- (void)prepareForDisplay;
+- (void)startAnimating;
+
 @end

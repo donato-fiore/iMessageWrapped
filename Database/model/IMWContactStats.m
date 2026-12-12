@@ -1,4 +1,5 @@
 #import "IMWContactStats.h"
+#import <Contacts/Contacts.h>
 
 @implementation IMWContactStats
 
@@ -12,7 +13,7 @@
         CNContact *contact = [self _contactForIdentifier:identifier];
         NSString *name = contact ? [CNContactFormatter stringFromContact:contact
                                                                    style:CNContactFormatterStyleFullName] : nil;
-        _displayName = [name.length ? name : identifier copy];
+        _displayName = [(name.length ? name : identifier) copy];
         if (contact.thumbnailImageData.length) {
             _contactImage = [UIImage imageWithData:contact.thumbnailImageData];
         }

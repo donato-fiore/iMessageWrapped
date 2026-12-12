@@ -1,11 +1,9 @@
-#import <UIKit/UIKit.h>
+#import "IMWPageView.h"
 
 @class IMWContactStats;
 
-@interface IMWTopContactsView : UIView
+@interface IMWTopContactsView : IMWPageView
 
 - (instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts;
-
-- (void)startCounting;
 
 @end

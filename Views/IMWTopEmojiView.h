@@ -1,11 +1,9 @@
-#import <UIKit/UIKit.h>
+#import "IMWPageView.h"
 
 @class IMWEmojiCount;
 
-@interface IMWTopEmojiView : UIView
+@interface IMWTopEmojiView : IMWPageView
 
 - (instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites;
-
-- (void)startCounting;
 
 @end

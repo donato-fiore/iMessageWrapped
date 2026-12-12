@@ -13,4 +13,3 @@
 
 See [Database/README.md](Database/README.md) for `IMWMessageDatabase`, usage examples,
 selection/attribution rules, and archived-body decoder integration.
-Run the fixture suite with `./Tests/run.sh`.

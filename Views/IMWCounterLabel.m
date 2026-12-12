@@ -23,9 +23,14 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
     return self;
 }
 
-- (void)startCounting {
+- (void)reset {
     [_displayLink invalidate];
+    _displayLink = nil;
     [self _showValue:_lowerBound];
+}
+
+- (void)startCounting {
+    [self reset];
     _startTime = CACurrentMediaTime();
     _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(_tick)];
     [_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
@@ -33,7 +38,7 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
 
 - (void)_tick {
     double t = MIN((CACurrentMediaTime() - _startTime) / kIMWCountDuration, 1.0);
-    double eased = 1.0 - pow(1.0 - t, 3); // ease out
+    double eased = 1.0 - pow(1.0 - t, 3);
     [self _showValue:_lowerBound + llround((_upperBound - _lowerBound) * eased)];
 
     if (t >= 1.0) {

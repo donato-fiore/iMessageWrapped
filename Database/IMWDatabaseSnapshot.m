@@ -1,5 +1,4 @@
 #import "IMWDatabaseSnapshot.h"
-#import "IMWMessageDatabase.h"
 
 @implementation IMWDatabaseSnapshot
 
@@ -13,10 +12,11 @@
 
 + (instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
     NSError *local = nil;
-    
+
     IMWMessageDatabase *db = [[IMWMessageDatabase alloc] initWithError:&local];
     IMWMessageStats stats = {0};
-    NSArray *contacts = nil, *emoji = nil;
+    NSArray<IMWContactStats *> *contacts = nil;
+    NSArray<IMWEmojiCount *> *emoji = nil;
 
     NSArray<NSValue *> *months = [db getMonthlyMessageStatsForYear:year error:&local];
     for (NSValue *value in months) {

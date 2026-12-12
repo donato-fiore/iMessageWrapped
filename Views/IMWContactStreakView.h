@@ -1,8 +1,8 @@
-#import <UIKit/UIKit.h>
+#import "IMWPageView.h"
 
 @class IMWContactStreak;
 
-@interface IMWContactStreakView : UIView
+@interface IMWContactStreakView : IMWPageView
 
 - (instancetype)initWithStreak:(IMWContactStreak *)streak;
 

@@ -2,50 +2,60 @@
 #import "IMWCounterLabel.h"
 #import "../Database/IMWMessageDatabase.h"
 
+static NSUInteger const kIMWFavoriteLimit = 5;
+static CGFloat const kIMWEmojiTileSize = 56;
+
 @implementation IMWTopEmojiView {
-    IMWCounterLabel *_totalLabel;
+    IMWCounterLabel *_totalCounter;
+    NSMutableArray<UIView *> *_tiles;
+}
+
+- (UIColor *)accentColor {
+    return UIColor.systemOrangeColor;
 }
 
 - (instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
-    self.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
-    self.layer.cornerRadius = 28;
-    self.clipsToBounds = YES;
+    _tiles = [NSMutableArray array];
 
-    UILabel *title = [self _labelWithText:@"Emoji Sent This Year" size:26 weight:UIFontWeightBold];
-    _totalLabel = [[IMWCounterLabel alloc] initWithUpperBound:total];
-    _totalLabel.font = [UIFont monospacedDigitSystemFontOfSize:56 weight:UIFontWeightHeavy];
-    _totalLabel.textColor = UIColor.labelColor;
-    _totalLabel.textAlignment = NSTextAlignmentCenter;
-    _totalLabel.adjustsFontSizeToFitWidth = YES;
-    _totalLabel.minimumScaleFactor = 0.5;
+    UILabel *eyebrow = [self eyebrowLabelWithText:@"EMOJI SENT"];
 
-    NSUInteger count = MIN(favorites.count, 5);
-    UILabel *subtitle = [self _labelWithText:count ? @"Your Favorites" : @"No favorites this year"
-                                       size:17 weight:UIFontWeightSemibold];
-    subtitle.textColor = UIColor.secondaryLabelColor;
+    _totalCounter = [[IMWCounterLabel alloc] initWithUpperBound:total];
+    _totalCounter.font = [UIFont monospacedDigitSystemFontOfSize:56 weight:UIFontWeightHeavy];
+    _totalCounter.textColor = UIColor.labelColor;
+    _totalCounter.textAlignment = NSTextAlignmentCenter;
+    _totalCounter.adjustsFontSizeToFitWidth = YES;
+    _totalCounter.minimumScaleFactor = 0.4;
 
-    UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[title, _totalLabel, subtitle]];
+    UILabel *caption = [self captionLabelWithText:@"emoji this year"];
+
+    NSUInteger count = MIN(favorites.count, kIMWFavoriteLimit);
+    NSString *sectionText = count ? @"YOUR FAVORITES" : @"NO FAVORITES THIS YEAR";
+    UILabel *section = [self sectionLabelWithText:sectionText];
+
+    UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, _totalCounter, caption, section]];
     content.axis = UILayoutConstraintAxisVertical;
-    content.spacing = 14;
+    content.alignment = UIStackViewAlignmentFill;
+    content.spacing = 4;
+    [content setCustomSpacing:32 afterView:caption];
+    [content setCustomSpacing:16 afterView:section];
+
     for (NSUInteger offset = 0; offset < count; offset += 3) {
         UIStackView *row = [UIStackView new];
-        row.spacing = 10;
+        row.axis = UILayoutConstraintAxisHorizontal;
+        row.spacing = 12;
+        row.translatesAutoresizingMaskIntoConstraints = NO;
+
         for (NSUInteger index = offset; index < MIN(offset + 3, count); index++) {
             IMWEmojiCount *entry = favorites[index];
-            UILabel *tile = [self _labelWithText:entry.emoji size:34 weight:UIFontWeightRegular];
-            tile.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
-            tile.layer.cornerRadius = 16;
-            tile.clipsToBounds = YES;
-            tile.accessibilityLabel = [NSString stringWithFormat:@"%@, %lu sent", entry.emoji, (unsigned long)entry.count];
+            UIView *tile = [self _tileForEntry:entry];
             [row addArrangedSubview:tile];
-            [tile.widthAnchor constraintEqualToConstant:56].active = YES;
-            [tile.heightAnchor constraintEqualToAnchor:tile.widthAnchor].active = YES;
+            [_tiles addObject:tile];
         }
+
         UIView *rowContainer = [UIView new];
-        row.translatesAutoresizingMaskIntoConstraints = NO;
         [rowContainer addSubview:row];
         [NSLayoutConstraint activateConstraints:@[
             [row.centerXAnchor constraintEqualToAnchor:rowContainer.centerXAnchor],
@@ -53,52 +63,113 @@
             [row.bottomAnchor constraintEqualToAnchor:rowContainer.bottomAnchor]
         ]];
         [content addArrangedSubview:rowContainer];
+        [content setCustomSpacing:12 afterView:rowContainer];
     }
 
-    UIScrollView *scroll = [UIScrollView new];
-    scroll.translatesAutoresizingMaskIntoConstraints = NO;
-    [self addSubview:scroll];
+    UIScrollView *scrollView = [self cardScrollView];
+
     UIView *canvas = [UIView new];
     canvas.translatesAutoresizingMaskIntoConstraints = NO;
-    [scroll addSubview:canvas];
+    [scrollView addSubview:canvas];
+
     content.translatesAutoresizingMaskIntoConstraints = NO;
     [canvas addSubview:content];
+    [self.contentView addSubview:scrollView];
 
-    NSLayoutConstraint *viewportHeight = [canvas.heightAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.heightAnchor];
-    viewportHeight.priority = UILayoutPriorityDefaultLow;
+    NSLayoutConstraint *canvasHeight = [canvas.heightAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.heightAnchor];
+    canvasHeight.priority = UILayoutPriorityDefaultLow;
+
+    NSLayoutConstraint *centerY = [content.centerYAnchor constraintEqualToAnchor:canvas.centerYAnchor];
+    centerY.priority = UILayoutPriorityDefaultHigh;
+
     [NSLayoutConstraint activateConstraints:@[
-        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor],
-        [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
-        [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
-        [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
-        [canvas.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor],
-        [canvas.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor],
-        [canvas.leadingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.leadingAnchor],
-        [canvas.trailingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.trailingAnchor],
-        [canvas.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor],
-        viewportHeight,
-        [content.centerYAnchor constraintEqualToAnchor:canvas.centerYAnchor],
-        [content.topAnchor constraintGreaterThanOrEqualToAnchor:canvas.topAnchor constant:20],
-        [content.bottomAnchor constraintLessThanOrEqualToAnchor:canvas.bottomAnchor constant:-20],
-        [content.leadingAnchor constraintEqualToAnchor:canvas.leadingAnchor constant:16],
-        [content.trailingAnchor constraintEqualToAnchor:canvas.trailingAnchor constant:-16]
+        [scrollView.topAnchor constraintEqualToAnchor:self.contentView.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor],
+        [scrollView.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor],
+
+        [canvas.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor],
+        [canvas.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor],
+        [canvas.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor],
+        [canvas.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor],
+        [canvas.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor],
+        canvasHeight,
+
+        [content.topAnchor constraintGreaterThanOrEqualToAnchor:canvas.topAnchor constant:28],
+        [content.bottomAnchor constraintLessThanOrEqualToAnchor:canvas.bottomAnchor constant:-28],
+        [content.leadingAnchor constraintEqualToAnchor:canvas.leadingAnchor constant:28],
+        [content.trailingAnchor constraintEqualToAnchor:canvas.trailingAnchor constant:-28],
+        centerY
     ]];
 
     return self;
 }
 
-- (UILabel *)_labelWithText:(NSString *)text size:(CGFloat)size weight:(UIFontWeight)weight {
-    UILabel *label = [UILabel new];
-    label.text = text;
-    label.font = [UIFont systemFontOfSize:size weight:weight];
-    label.textColor = UIColor.labelColor;
-    label.textAlignment = NSTextAlignmentCenter;
-    label.numberOfLines = 0;
-    return label;
+- (UIView *)_tileForEntry:(IMWEmojiCount *)entry {
+    UILabel *emoji = [UILabel new];
+    emoji.text = entry.emoji;
+    emoji.font = [UIFont systemFontOfSize:34];
+    emoji.textAlignment = NSTextAlignmentCenter;
+    emoji.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    emoji.layer.cornerRadius = 18;
+    emoji.layer.cornerCurve = kCACornerCurveContinuous;
+    emoji.clipsToBounds = YES;
+    emoji.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UILabel *count = [UILabel new];
+    count.text = [NSNumberFormatter localizedStringFromNumber:@(entry.count)
+                                                   numberStyle:NSNumberFormatterDecimalStyle];
+    count.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium];
+    count.textColor = UIColor.secondaryLabelColor;
+    count.textAlignment = NSTextAlignmentCenter;
+    count.adjustsFontSizeToFitWidth = YES;
+    count.minimumScaleFactor = 0.7;
+    count.translatesAutoresizingMaskIntoConstraints = NO;
+
+    UIView *tile = [UIView new];
+    [tile addSubview:emoji];
+    [tile addSubview:count];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [emoji.topAnchor constraintEqualToAnchor:tile.topAnchor],
+        [emoji.leadingAnchor constraintEqualToAnchor:tile.leadingAnchor],
+        [emoji.trailingAnchor constraintEqualToAnchor:tile.trailingAnchor],
+        [emoji.widthAnchor constraintEqualToConstant:kIMWEmojiTileSize],
+        [emoji.heightAnchor constraintEqualToAnchor:emoji.widthAnchor],
+        [count.topAnchor constraintEqualToAnchor:emoji.bottomAnchor constant:6],
+        [count.leadingAnchor constraintEqualToAnchor:tile.leadingAnchor],
+        [count.trailingAnchor constraintEqualToAnchor:tile.trailingAnchor],
+        [count.bottomAnchor constraintEqualToAnchor:tile.bottomAnchor]
+    ]];
+
+    tile.isAccessibilityElement = YES;
+    tile.accessibilityLabel = [NSString stringWithFormat:@"%@, %lu sent", entry.emoji, (unsigned long)entry.count];
+
+    return tile;
 }
 
-- (void)startCounting {
-    [_totalLabel startCounting];
+- (void)prepareForDisplay {
+    [_totalCounter reset];
+    for (UIView *tile in _tiles) {
+        tile.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.7, 0.7),
+                                                 CGAffineTransformMakeRotation(-0.12));
+    }
+}
+
+- (void)playAnimations {
+    [_totalCounter startCounting];
+
+    UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction;
+    [_tiles enumerateObjectsUsingBlock:^(UIView *tile, NSUInteger index, BOOL *stop) {
+        [UIView animateWithDuration:0.5
+                              delay:index * 0.04
+             usingSpringWithDamping:0.6
+              initialSpringVelocity:0.8
+                            options:options
+                         animations:^{
+            tile.transform = CGAffineTransformIdentity;
+        } completion:nil];
+    }];
 }
 
 @end

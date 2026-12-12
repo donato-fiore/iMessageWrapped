@@ -67,7 +67,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     NSString *_messageSourceWithAttributedBody;
 }
 
-- (instancetype)initWithError:(NSError **)error  {
+- (instancetype)initWithError:(NSError **)error {
     self = [super init];
 
     if (self) {
@@ -198,7 +198,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     } error:error]) {
         return nil;
     }
-    
+
     return [results copy];
 }
 
@@ -431,8 +431,6 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 
     sqlite3_int64 lowerBound = (sqlite3_int64)[startDate timeIntervalSinceReferenceDate];
     sqlite3_int64 upperBound = (sqlite3_int64)[endDate timeIntervalSinceReferenceDate];
-
-    NSLog(@"startDate: %@, endDate: %@, lowerBound: %lld, upperBound: %lld", startDate, endDate, lowerBound, upperBound);
 
     return @[@(lowerBound), @(upperBound)];
 }

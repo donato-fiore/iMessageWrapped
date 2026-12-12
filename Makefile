@@ -18,7 +18,7 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = iMessageWrapped
 
 iMessageWrapped_FILES := Tweak.x $(shell find . -type d \( -name .theos -o -path ./test -o -path ./tests \) -prune -o -type f -name '*.m' -print)
-iMessageWrapped_CFLAGS = -fobjc-arc
+iMessageWrapped_CFLAGS = -fobjc-arc -fvisibility=hidden
 iMessageWrapped_FRAMEWORKS = Contacts UIKit
 iMessageWrapped_PRIVATE_FRAMEWORKS = EmojiFoundation
 iMessageWrapped_LIBRARIES = sqlite3
@@ -30,9 +30,6 @@ ifeq ($(SIM),1)
 	@echo "Deploying to simulator..."
 	sudo cp $(THEOS_STAGING_DIR)/$(THEOS_PACKAGE_INSTALL_PREFIX)/Library/MobileSubstrate/DynamicLibraries/$(TWEAK_NAME).dylib $(THEOS_PACKAGE_INSTALL_PREFIX)/Library/MobileSubstrate/DynamicLibraries/$(TWEAK_NAME).dylib
 	sudo cp $(THEOS_STAGING_DIR)/$(THEOS_PACKAGE_INSTALL_PREFIX)/Library/MobileSubstrate/DynamicLibraries/$(TWEAK_NAME).plist $(THEOS_PACKAGE_INSTALL_PREFIX)/Library/MobileSubstrate/DynamicLibraries/$(TWEAK_NAME).plist
-
-# 	sudo mkdir -p $(THEOS_PACKAGE_INSTALL_PREFIX)/Library/Tweak\ Support/$(TWEAK_NAME).bundle
-# 	sudo cp -r $(THEOS_STAGING_DIR)/$(THEOS_PACKAGE_INSTALL_PREFIX)/Library/Tweak\ Support/$(TWEAK_NAME).bundle/* $(THEOS_PACKAGE_INSTALL_PREFIX)/Library/Tweak\ Support/$(TWEAK_NAME).bundle/
 
 	@echo "Restarting SpringBoard..."
 	resim

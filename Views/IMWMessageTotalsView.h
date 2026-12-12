@@ -1,10 +1,8 @@
-#import <UIKit/UIKit.h>
+#import "IMWPageView.h"
 #import "../Database/model/Structs.h"
 
-@interface IMWMessageTotalsView : UIView
+@interface IMWMessageTotalsView : IMWPageView
 
 - (instancetype)initWithMessageStats:(IMWMessageStats)stats;
-
-- (void)startCounting;
 
 @end

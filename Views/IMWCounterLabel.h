@@ -5,5 +5,6 @@
 
 - (instancetype)initWithUpperBound:(NSInteger)upperBound;
 - (instancetype)initWithUpperBound:(NSInteger)upperBound lowerBound:(NSInteger)lowerBound;
+- (void)reset;
 - (void)startCounting;
 @end

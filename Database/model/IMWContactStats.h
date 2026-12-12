@@ -1,5 +1,4 @@
 #import <UIKit/UIKit.h>
-#import <Contacts/Contacts.h>
 
 #import "Structs.h"
 

@@ -32,7 +32,7 @@ if (!snapshot) {
 
 `+currentYear` returns the calendar year containing today. The tweak always
 builds the snapshot for that year, so statistics cover January 1 through now and
-the UI labels that state "This year, in progress". `snapshotForYear:` also
+the UI says "A look back at your year so far." `snapshotForYear:` also
 accepts a completed year. A year with no messages still produces a snapshot
 (zero counts, empty arrays, nil streak); it returns nil only when a query fails.
 
@@ -80,7 +80,7 @@ rejected.
 
 `getMonthlyMessageStatsForYear:error:` always returns 12 boxed
 `IMWMessageStats` values (January at index 0). Months that have not happened yet
-are zero-filled; the container view trims them when
+are zero-filled; the monthly activity view trims them when
 `IMWDatabaseSnapshot.isInProgress` is YES.
 
 ## Message population
