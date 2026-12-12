@@ -3,8 +3,7 @@
 static CGFloat const kIMWPageCornerRadius = 32;
 
 @implementation IMWPageView
-
-- (instancetype)initWithFrame:(CGRect)frame {
+-(instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (!self) return nil;
 
@@ -27,17 +26,17 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return self;
 }
 
-- (UIColor *)accentColor {
+-(UIColor *)accentColor {
     return UIColor.systemBlueColor;
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
 }
 
-- (void)playAnimations {
+-(void)playAnimations {
 }
 
-- (UILabel *)eyebrowLabelWithText:(NSString *)text {
+-(UILabel *)eyebrowLabelWithText:(NSString *)text {
     UILabel *label = [UILabel new];
     label.attributedText = [[NSAttributedString alloc] initWithString:text attributes:@{
         NSFontAttributeName: [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold],
@@ -49,7 +48,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return label;
 }
 
-- (UILabel *)titleLabelWithText:(NSString *)text {
+-(UILabel *)titleLabelWithText:(NSString *)text {
     UILabel *label = [UILabel new];
     label.text = text;
     label.font = [UIFont boldSystemFontOfSize:28];
@@ -58,7 +57,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return label;
 }
 
-- (UILabel *)subtitleLabelWithText:(NSString *)text {
+-(UILabel *)subtitleLabelWithText:(NSString *)text {
     UILabel *label = [UILabel new];
     label.text = text;
     label.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
@@ -68,7 +67,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return label;
 }
 
-- (UILabel *)sectionLabelWithText:(NSString *)text {
+-(UILabel *)sectionLabelWithText:(NSString *)text {
     UILabel *label = [UILabel new];
     label.attributedText = [[NSAttributedString alloc] initWithString:text attributes:@{
         NSFontAttributeName: [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold],
@@ -80,7 +79,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return label;
 }
 
-- (UILabel *)captionLabelWithText:(NSString *)text {
+-(UILabel *)captionLabelWithText:(NSString *)text {
     UILabel *label = [UILabel new];
     label.text = text;
     label.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
@@ -90,7 +89,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     return label;
 }
 
-- (UIScrollView *)cardScrollView {
+-(UIScrollView *)cardScrollView {
     UIScrollView *scrollView = [UIScrollView new];
     scrollView.translatesAutoresizingMaskIntoConstraints = NO;
     scrollView.showsVerticalScrollIndicator = NO;
@@ -98,5 +97,4 @@ static CGFloat const kIMWPageCornerRadius = 32;
     scrollView.bounces = NO;
     return scrollView;
 }
-
 @end

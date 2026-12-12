@@ -10,11 +10,11 @@ static CGFloat const kIMWEmojiTileSize = 56;
     NSMutableArray<UIView *> *_tiles;
 }
 
-- (UIColor *)accentColor {
+-(UIColor *)accentColor {
     return UIColor.systemOrangeColor;
 }
 
-- (instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites {
+-(instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -105,7 +105,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
     return self;
 }
 
-- (UIView *)_tileForEntry:(IMWEmojiCount *)entry {
+-(UIView *)_tileForEntry:(IMWEmojiCount *)entry {
     UILabel *emoji = [UILabel new];
     emoji.text = entry.emoji;
     emoji.font = [UIFont systemFontOfSize:34];
@@ -117,8 +117,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
     emoji.translatesAutoresizingMaskIntoConstraints = NO;
 
     UILabel *count = [UILabel new];
-    count.text = [NSNumberFormatter localizedStringFromNumber:@(entry.count)
-                                                   numberStyle:NSNumberFormatterDecimalStyle];
+    count.text = [NSNumberFormatter localizedStringFromNumber:@(entry.count) numberStyle:NSNumberFormatterDecimalStyle];
     count.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium];
     count.textColor = UIColor.secondaryLabelColor;
     count.textAlignment = NSTextAlignmentCenter;
@@ -148,28 +147,21 @@ static CGFloat const kIMWEmojiTileSize = 56;
     return tile;
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     [_totalCounter reset];
     for (UIView *tile in _tiles) {
-        tile.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.7, 0.7),
-                                                 CGAffineTransformMakeRotation(-0.12));
+        tile.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.7, 0.7), CGAffineTransformMakeRotation(-0.12));
     }
 }
 
-- (void)playAnimations {
+-(void)playAnimations {
     [_totalCounter startCounting];
 
     UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction;
     [_tiles enumerateObjectsUsingBlock:^(UIView *tile, NSUInteger index, BOOL *stop) {
-        [UIView animateWithDuration:0.5
-                              delay:index * 0.04
-             usingSpringWithDamping:0.6
-              initialSpringVelocity:0.8
-                            options:options
-                         animations:^{
+        [UIView animateWithDuration:0.5 delay:index * 0.04 usingSpringWithDamping:0.6 initialSpringVelocity:0.8 options:options animations:^{
             tile.transform = CGAffineTransformIdentity;
         } completion:nil];
     }];
 }
-
 @end

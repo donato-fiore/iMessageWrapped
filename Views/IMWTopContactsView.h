@@ -3,7 +3,5 @@
 @class IMWContactStats;
 
 @interface IMWTopContactsView : IMWPageView
-
-- (instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts;
-
+-(instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts;
 @end

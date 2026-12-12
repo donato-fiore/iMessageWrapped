@@ -10,11 +10,11 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
     CFTimeInterval _startTime;
 }
 
-- (instancetype)initWithUpperBound:(NSInteger)upperBound {
+-(instancetype)initWithUpperBound:(NSInteger)upperBound {
     return [self initWithUpperBound:upperBound lowerBound:0];
 }
 
-- (instancetype)initWithUpperBound:(NSInteger)upperBound lowerBound:(NSInteger)lowerBound {
+-(instancetype)initWithUpperBound:(NSInteger)upperBound lowerBound:(NSInteger)lowerBound {
     if ((self = [super initWithFrame:CGRectZero])) {
         _upperBound = upperBound;
         _lowerBound = lowerBound;
@@ -23,20 +23,20 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
     return self;
 }
 
-- (void)reset {
+-(void)reset {
     [_displayLink invalidate];
     _displayLink = nil;
     [self _showValue:_lowerBound];
 }
 
-- (void)startCounting {
+-(void)startCounting {
     [self reset];
     _startTime = CACurrentMediaTime();
     _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(_tick)];
     [_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
 }
 
-- (void)_tick {
+-(void)_tick {
     double t = MIN((CACurrentMediaTime() - _startTime) / kIMWCountDuration, 1.0);
     double eased = 1.0 - pow(1.0 - t, 3);
     [self _showValue:_lowerBound + llround((_upperBound - _lowerBound) * eased)];
@@ -47,19 +47,18 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
     }
 }
 
-- (void)_showValue:(NSInteger)value {
-    NSString *number = [NSNumberFormatter localizedStringFromNumber:@(value)
-                                                        numberStyle:NSNumberFormatterDecimalStyle];
+-(void)_showValue:(NSInteger)value {
+    NSString *number = [NSNumberFormatter localizedStringFromNumber:@(value) numberStyle:NSNumberFormatterDecimalStyle];
     self.text = [number stringByAppendingString:self.suffix ?: @""];
 }
 
-- (void)setSuffix:(NSString *)suffix {
+-(void)setSuffix:(NSString *)suffix {
     _suffix = [suffix copy];
     [self _showValue:_lowerBound];
 }
 
 // The display link retains its target, so stop it when leaving the screen
-- (void)willMoveToWindow:(UIWindow *)window {
+-(void)willMoveToWindow:(UIWindow *)window {
     [super willMoveToWindow:window];
     if (!window && _displayLink) {
         [_displayLink invalidate];
@@ -67,5 +66,4 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
         [self _showValue:_upperBound];
     }
 }
-
 @end

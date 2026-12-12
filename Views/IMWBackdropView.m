@@ -4,7 +4,7 @@
     CAGradientLayer *_gradientLayer;
 }
 
-- (instancetype)initWithFrame:(CGRect)frame {
+-(instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (!self) return nil;
 
@@ -23,7 +23,7 @@
     return self;
 }
 
-- (void)layoutSubviews {
+-(void)layoutSubviews {
     [super layoutSubviews];
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
@@ -31,12 +31,12 @@
     [CATransaction commit];
 }
 
-- (void)setAccentColor:(UIColor *)accentColor {
+-(void)setAccentColor:(UIColor *)accentColor {
     _accentColor = accentColor;
     [self _applyAccentColor];
 }
 
-- (void)_applyAccentColor {
+-(void)_applyAccentColor {
     UIColor *resolved = [_accentColor resolvedColorWithTraitCollection:self.traitCollection];
     UIColor *top = [resolved colorWithAlphaComponent:0.24];
     UIColor *bottom = [resolved colorWithAlphaComponent:0.03];
@@ -47,9 +47,8 @@
     [CATransaction commit];
 }
 
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+-(void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
     [self _applyAccentColor];
 }
-
 @end

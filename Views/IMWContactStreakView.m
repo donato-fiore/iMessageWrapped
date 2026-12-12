@@ -8,11 +8,11 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     UIImageView *_flame;
 }
 
-- (UIColor *)accentColor {
+-(UIColor *)accentColor {
     return UIColor.systemRedColor;
 }
 
-- (instancetype)initWithStreak:(IMWContactStreak *)streak {
+-(instancetype)initWithStreak:(IMWContactStreak *)streak {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -40,10 +40,8 @@ static CGFloat const kIMWStreakAvatarSize = 110;
         ]];
     }
 
-    UIImageSymbolConfiguration *flameConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:24
-                                                                                                    weight:UIImageSymbolWeightSemibold];
-    _flame = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"flame.fill"
-                                                       withConfiguration:flameConfiguration]];
+    UIImageSymbolConfiguration *flameConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:24 weight:UIImageSymbolWeightSemibold];
+    _flame = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"flame.fill" withConfiguration:flameConfiguration]];
     _flame.tintColor = UIColor.systemOrangeColor;
     _flame.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
     _flame.contentMode = UIViewContentModeCenter;
@@ -66,15 +64,13 @@ static CGFloat const kIMWStreakAvatarSize = 110;
         NSString *dayFormat = streak.days == 1 ? @"%lu day" : @"%lu days";
         NSString *dayCount = [NSString localizedStringWithFormat:dayFormat, (unsigned long)streak.days];
 
-        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:dayCount
-                                                                                attributes:@{
+        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:dayCount attributes:@{
             NSFontAttributeName: [UIFont boldSystemFontOfSize:24],
             NSForegroundColorAttributeName: UIColor.labelColor
         }];
 
         NSString *withName = [NSString stringWithFormat:@" with %@", streak.contactName];
-        NSAttributedString *nameText = [[NSAttributedString alloc] initWithString:withName
-                                                                      attributes:@{
+        NSAttributedString *nameText = [[NSAttributedString alloc] initWithString:withName attributes:@{
             NSFontAttributeName: [UIFont systemFontOfSize:22],
             NSForegroundColorAttributeName: UIColor.labelColor
         }];
@@ -130,18 +126,13 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     return self;
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     _avatar.transform = CGAffineTransformMakeScale(0.8, 0.8);
     [_flame.layer removeAnimationForKey:@"pulse"];
 }
 
-- (void)playAnimations {
-    [UIView animateWithDuration:0.6
-                          delay:0
-         usingSpringWithDamping:0.55
-          initialSpringVelocity:0.9
-                        options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
-                     animations:^{
+-(void)playAnimations {
+    [UIView animateWithDuration:0.6 delay:0 usingSpringWithDamping:0.55 initialSpringVelocity:0.9 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
         self->_avatar.transform = CGAffineTransformIdentity;
     } completion:nil];
 
@@ -155,9 +146,8 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     [_flame.layer addAnimation:pulse forKey:@"pulse"];
 }
 
-- (void)willMoveToWindow:(UIWindow *)window {
+-(void)willMoveToWindow:(UIWindow *)window {
     [super willMoveToWindow:window];
     if (!window) [_flame.layer removeAnimationForKey:@"pulse"];
 }
-
 @end

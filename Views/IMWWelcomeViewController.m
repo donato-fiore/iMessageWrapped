@@ -19,7 +19,7 @@
     BOOL _hasAnimated;
 }
 
-- (void)viewDidLoad {
+-(void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 
@@ -86,8 +86,7 @@
     [_startButton setTitle:@"Start" forState:UIControlStateNormal];
     [_startButton addTarget:self action:@selector(_startButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
     [_startButton addTarget:self action:@selector(_buttonTouchDown:) forControlEvents:UIControlEventTouchDown];
-    [_startButton addTarget:self action:@selector(_buttonTouchUp:)
-           forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
+    [_startButton addTarget:self action:@selector(_buttonTouchUp:) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
     _startButton.enabled = snapshot != nil;
     [_introContainer addSubview:_startButton];
 
@@ -123,7 +122,7 @@
     _introDismissController.delegate = self;
 }
 
-- (void)_prepareEntranceAnimation {
+-(void)_prepareEntranceAnimation {
     for (UIView *view in @[_kickerLabel, _yearLabel, _rule]) {
         view.alpha = 0;
     }
@@ -133,15 +132,12 @@
     }
 }
 
-- (void)viewWillAppear:(BOOL)animated {
+-(void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     if (_hasAnimated) return;
     _hasAnimated = YES;
 
-    [UIView animateWithDuration:0.5
-                          delay:0.15
-                        options:UIViewAnimationOptionCurveEaseOut
-                     animations:^{
+    [UIView animateWithDuration:0.5 delay:0.15 options:UIViewAnimationOptionCurveEaseOut animations:^{
         self->_kickerLabel.alpha = 1;
         self->_yearLabel.alpha = 1;
         self->_rule.alpha = 1;
@@ -149,41 +145,32 @@
 
     NSArray<UIView *> *hero = @[_titleLabel, _subtitleLabel, _startButton];
     [hero enumerateObjectsUsingBlock:^(UIView *view, NSUInteger index, BOOL *stop) {
-        [UIView animateWithDuration:0.68
-                              delay:0.15 + index * 0.05
-                            options:UIViewAnimationOptionCurveEaseOut
-                         animations:^{
+        [UIView animateWithDuration:0.68 delay:0.15 + index * 0.05 options:UIViewAnimationOptionCurveEaseOut animations:^{
             view.alpha = 1;
             view.transform = CGAffineTransformIdentity;
         } completion:nil];
     }];
 }
 
-- (void)_buttonTouchDown:(UIButton *)sender {
-    [UIView animateWithDuration:0.15
-                          delay:0
-                        options:UIViewAnimationOptionCurveEaseOut
-                     animations:^{
+-(void)_buttonTouchDown:(UIButton *)sender {
+    [UIView animateWithDuration:0.15 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformMakeScale(0.98, 0.98);
     } completion:nil];
 }
 
-- (void)_buttonTouchUp:(UIButton *)sender {
-    [UIView animateWithDuration:0.2
-                          delay:0
-                        options:UIViewAnimationOptionCurveEaseOut
-                     animations:^{
+-(void)_buttonTouchUp:(UIButton *)sender {
+    [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformIdentity;
     } completion:nil];
 }
 
 #pragma mark - Pull-down dismissal
 
-- (void)pullDownDismissControllerDidDismiss {
+-(void)pullDownDismissControllerDidDismiss {
     [self dismissViewControllerAnimated:NO completion:nil];
 }
 
-- (void)_startButtonTapped:(UIButton *)sender {
+-(void)_startButtonTapped:(UIButton *)sender {
     IMWDatabaseSnapshot *snapshot = self.snapshot;
     if (_story || _introDismissController.isInteracting || !snapshot) return;
 
@@ -214,10 +201,7 @@
     // Cross-fade the intro into the story while the container is still opaque,
     // then drop the intro and make the container transparent. From then on the
     // live Messages UI is directly behind the wrapped.
-    [UIView animateWithDuration:0.35
-                          delay:0
-                        options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionBeginFromCurrentState
-                     animations:^{
+    [UIView animateWithDuration:0.35 delay:0 options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionBeginFromCurrentState animations:^{
         storyView.alpha = 1;
         self->_introContainer.alpha = 0;
     } completion:^(BOOL finished) {
@@ -226,5 +210,4 @@
         storyView.userInteractionEnabled = YES;
     }];
 }
-
 @end

@@ -21,34 +21,17 @@ FOUNDATION_EXPORT BOOL g_filterLikelyWordleEmojis;
 @end
 
 @interface IMWMessageDatabase : NSObject
-
-- (instancetype)initWithError:(NSError **)error;
-
-- (IMWMessageStats)getMessageStatsForYear:(NSInteger)year
-                                    error:(NSError **)error;
-
+-(instancetype)initWithError:(NSError **)error;
+-(IMWMessageStats)getMessageStatsForYear:(NSInteger)year error:(NSError **)error;
 // Returns 12 boxed IMWMessageStats values, from January (0) to December (11).
-- (NSArray<NSValue *> *)getMonthlyMessageStatsForYear:(NSInteger)year error:(NSError **)error;
-
-- (NSArray<IMWContactStats *> *)getTopContactsForYear:(NSInteger)year
-                                    limit:(NSUInteger)limit
-                                    error:(NSError **)error;
-
+-(NSArray<NSValue *> *)getMonthlyMessageStatsForYear:(NSInteger)year error:(NSError **)error;
+-(NSArray<IMWContactStats *> *)getTopContactsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error;
 // Ranks streaks within the year, then extends the winner past year-end if it continues.
 // Returns nil when the year has no contact activity or the query fails.
-- (IMWContactStreak *)getLongestContactStreakForYear:(NSInteger)year error:(NSError **)error;
-
+-(IMWContactStreak *)getLongestContactStreakForYear:(NSInteger)year error:(NSError **)error;
 // Returns the longest streak across all available history, or zero for no messages.
-- (NSNumber *)getLongestDailyStreakForContact:(NSString *)contactIdentifier error:(NSError **)error;
-
-- (NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year
-                                              limit:(NSUInteger)limit
-                                              error:(NSError **)error;
-
+-(NSNumber *)getLongestDailyStreakForContact:(NSString *)contactIdentifier error:(NSError **)error;
+-(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error;
 // The total includes all detected outgoing emoji before the favorites filter.
-- (NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year
-                                              limit:(NSUInteger)limit
-                                              total:(NSUInteger *)total
-                                              error:(NSError **)error;
-
+-(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit total:(NSUInteger *)total error:(NSError **)error;
 @end

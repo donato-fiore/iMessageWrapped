@@ -7,7 +7,7 @@
     IMWCounterLabel *_receivedCounter;
 }
 
-- (instancetype)initWithMessageStats:(IMWMessageStats)stats {
+-(instancetype)initWithMessageStats:(IMWMessageStats)stats {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -51,7 +51,7 @@
     return self;
 }
 
-- (IMWCounterLabel *)_statCounterWithUpperBound:(NSUInteger)upperBound {
+-(IMWCounterLabel *)_statCounterWithUpperBound:(NSUInteger)upperBound {
     IMWCounterLabel *counter = [[IMWCounterLabel alloc] initWithUpperBound:upperBound];
     counter.font = [UIFont monospacedDigitSystemFontOfSize:24 weight:UIFontWeightBold];
     counter.textColor = UIColor.labelColor;
@@ -61,7 +61,7 @@
     return counter;
 }
 
-- (UIView *)_panelWithTitle:(NSString *)title counter:(IMWCounterLabel *)counter {
+-(UIView *)_panelWithTitle:(NSString *)title counter:(IMWCounterLabel *)counter {
     UILabel *label = [UILabel new];
     label.text = title;
     label.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
@@ -89,16 +89,15 @@
     return panel;
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     for (IMWCounterLabel *counter in @[_totalCounter, _sentCounter, _receivedCounter]) {
         [counter reset];
     }
 }
 
-- (void)playAnimations {
+-(void)playAnimations {
     for (IMWCounterLabel *counter in @[_totalCounter, _sentCounter, _receivedCounter]) {
         [counter startCounting];
     }
 }
-
 @end

@@ -6,13 +6,11 @@
     IMWBarChartView *_chart;
 }
 
-- (UIColor *)accentColor {
+-(UIColor *)accentColor {
     return UIColor.systemPurpleColor;
 }
 
-- (instancetype)initWithMonthlyStats:(NSArray<NSValue *> *)monthlyStats
-                                year:(NSInteger)year
-                          inProgress:(BOOL)inProgress {
+-(instancetype)initWithMonthlyStats:(NSArray<NSValue *> *)monthlyStats year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -38,8 +36,7 @@
         [monthlyStats[index] getValue:&month size:sizeof(month)];
         [values addObject:@(month.total)];
 
-        NSString *total = [NSNumberFormatter localizedStringFromNumber:@(month.total)
-                                                            numberStyle:NSNumberFormatterDecimalStyle];
+        NSString *total = [NSNumberFormatter localizedStringFromNumber:@(month.total) numberStyle:NSNumberFormatterDecimalStyle];
         [descriptions addObject:[NSString stringWithFormat:@"%@: %@", monthNames[index], total]];
 
         if (month.total > peak) {
@@ -83,7 +80,7 @@
     return self;
 }
 
-- (NSArray<NSString *> *)_monthLabelsFromFormatter:(NSDateFormatter *)formatter count:(NSUInteger)count {
+-(NSArray<NSString *> *)_monthLabelsFromFormatter:(NSDateFormatter *)formatter count:(NSUInteger)count {
     NSArray<NSString *> *labels = formatter.veryShortMonthSymbols;
     if (labels.count < count) labels = formatter.shortMonthSymbols;
     if (labels.count < count) return @[];
@@ -91,12 +88,11 @@
     return [labels subarrayWithRange:NSMakeRange(0, count)];
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     [_chart prepareForDisplay];
 }
 
-- (void)playAnimations {
+-(void)playAnimations {
     [_chart startAnimating];
 }
-
 @end

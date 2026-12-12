@@ -3,8 +3,8 @@
 
 @protocol IMWChatKitTheme <NSObject>
 @optional
-- (id<IMWChatKitTheme>)sharedInstance;
-- (NSArray<UIColor *> *)blue_balloonColors;
+-(id<IMWChatKitTheme>)sharedInstance;
+-(NSArray<UIColor *> *)blue_balloonColors;
 @end
 
 static CFTimeInterval const kIMWBarAnimationDuration = 0.9;
@@ -15,6 +15,7 @@ static NSArray<UIColor *> *IMWBlueBalloonColors(void) {
     Class themeClass = NSClassFromString(@"CKUITheme");
     id<IMWChatKitTheme> themeProvider = (id<IMWChatKitTheme>)themeClass;
     id<IMWChatKitTheme> theme = [themeProvider respondsToSelector:@selector(sharedInstance)] ? [themeProvider sharedInstance] : [themeClass new];
+
     if ([theme respondsToSelector:@selector(blue_balloonColors)]) {
         NSArray<UIColor *> *colors = [theme blue_balloonColors];
         if ([colors isKindOfClass:NSArray.class] && colors.count >= 2) {
@@ -52,7 +53,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     CFTimeInterval _animationStart;
 }
 
-- (instancetype)initWithFrame:(CGRect)frame {
+-(instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
         self.backgroundColor = UIColor.clearColor;
@@ -63,22 +64,22 @@ static NSString *IMWChartValueText(NSNumber *number) {
     return self;
 }
 
-- (void)setValues:(NSArray<NSNumber *> *)values {
+-(void)setValues:(NSArray<NSNumber *> *)values {
     _values = [values copy];
     [self setNeedsDisplay];
 }
 
-- (void)setLabels:(NSArray<NSString *> *)labels {
+-(void)setLabels:(NSArray<NSString *> *)labels {
     _labels = [labels copy];
     [self setNeedsDisplay];
 }
 
-- (void)setHighlightedIndex:(NSInteger)highlightedIndex {
+-(void)setHighlightedIndex:(NSInteger)highlightedIndex {
     _highlightedIndex = highlightedIndex;
     [self setNeedsDisplay];
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     [_displayLink invalidate];
     _displayLink = nil;
     _animationProgress = 0;
@@ -86,7 +87,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     [self setNeedsDisplay];
 }
 
-- (void)startAnimating {
+-(void)startAnimating {
     [self prepareForDisplay];
 
     _animationStart = CACurrentMediaTime();
@@ -94,7 +95,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     [_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
 }
 
-- (void)_tickAnimation {
+-(void)_tickAnimation {
     CFTimeInterval elapsed = CACurrentMediaTime() - _animationStart;
     double barProgress = MIN(elapsed / kIMWBarAnimationDuration, 1.0);
     _animationProgress = 1.0 - pow(1.0 - barProgress, 3);
@@ -111,7 +112,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     }
 }
 
-- (void)willMoveToWindow:(UIWindow *)window {
+-(void)willMoveToWindow:(UIWindow *)window {
     [super willMoveToWindow:window];
     if (!window && _displayLink) {
         [_displayLink invalidate];
@@ -122,7 +123,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     }
 }
 
-- (void)drawRect:(CGRect)rect {
+-(void)drawRect:(CGRect)rect {
     NSUInteger count = self.values.count;
     CGFloat width = CGRectGetWidth(self.bounds);
     CGFloat height = CGRectGetHeight(self.bounds);
@@ -134,6 +135,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
     for (NSNumber *value in self.values) {
         maximum = MAX(maximum, value.doubleValue);
     }
+
     if (count == 0 || maximum <= 0) {
         [self _drawEmptyState];
         return;
@@ -168,8 +170,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
 
         if (barHeight > 0) {
             CGRect bar = CGRectMake(x, barY, barWidth, barHeight);
-            UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:bar
-                                                           cornerRadius:MIN(barWidth, barHeight) / 2];
+            UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:bar cornerRadius:MIN(barWidth, barHeight) / 2];
             if ((NSInteger)index == self.highlightedIndex) {
                 CGContextSaveGState(context);
                 [path addClip];
@@ -181,8 +182,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
                 }
                 CGGradientRef gradient = colors.count >= 2 ? CGGradientCreateWithColors(NULL, (__bridge CFArrayRef)colors, NULL) : NULL;
                 if (gradient) {
-                    CGContextDrawLinearGradient(context, gradient, CGPointMake(x, CGRectGetMinY(bar)),
-                                                CGPointMake(x, CGRectGetMaxY(bar)), 0);
+                    CGContextDrawLinearGradient(context, gradient, CGPointMake(x, CGRectGetMinY(bar)), CGPointMake(x, CGRectGetMaxY(bar)), 0);
                     CGGradientRelease(gradient);
                 } else {
                     [UIColor.systemBlueColor setFill];
@@ -197,20 +197,18 @@ static NSString *IMWChartValueText(NSNumber *number) {
 
         NSString *valueText = IMWChartValueText(self.values[index]);
         CGSize valueSize = [valueText sizeWithAttributes:valueAttributes];
-        CGPoint valuePoint = CGPointMake(index * slot + (slot - valueSize.width) / 2,
-                                         fullBarY - valueSize.height - 2);
+        CGPoint valuePoint = CGPointMake(index * slot + (slot - valueSize.width) / 2, fullBarY - valueSize.height - 2);
         [valueText drawAtPoint:valuePoint withAttributes:valueAttributes];
 
         if (index < self.labels.count) {
             NSString *label = self.labels[index];
             CGSize size = [label sizeWithAttributes:textAttributes];
-            [label drawAtPoint:CGPointMake(index * slot + (slot - size.width) / 2, labelBaseline)
-                withAttributes:textAttributes];
+            [label drawAtPoint:CGPointMake(index * slot + (slot - size.width) / 2, labelBaseline) withAttributes:textAttributes];
         }
     }
 }
 
-- (void)_drawEmptyState {
+-(void)_drawEmptyState {
     NSString *message = self.emptyMessage.length ? self.emptyMessage : @"No data";
     NSDictionary *attributes = @{
         NSFontAttributeName: [UIFont systemFontOfSize:16 weight:UIFontWeightMedium],
@@ -221,12 +219,11 @@ static NSString *IMWChartValueText(NSNumber *number) {
     [message drawAtPoint:origin withAttributes:attributes];
 }
 
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+-(void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
 
     if (previousTraitCollection.userInterfaceStyle != self.traitCollection.userInterfaceStyle) {
         [self setNeedsDisplay];
     }
 }
-
 @end

@@ -31,23 +31,19 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
     CGFloat redA = 0, greenA = 0, blueA = 0, alphaA = 0;
     CGFloat redB = 0, greenB = 0, blueB = 0, alphaB = 0;
-    if (![a getRed:&redA green:&greenA blue:&blueA alpha:&alphaA] ||
-        ![b getRed:&redB green:&greenB blue:&blueB alpha:&alphaB]) {
+    if (![a getRed:&redA green:&greenA blue:&blueA alpha:&alphaA] || ![b getRed:&redB green:&greenB blue:&blueB alpha:&alphaB]) {
         return progress < 0.5 ? from : to;
     }
 
-    return [UIColor colorWithRed:redA + (redB - redA) * progress
-                           green:greenA + (greenB - greenA) * progress
-                            blue:blueA + (blueB - blueA) * progress
-                           alpha:alphaA + (alphaB - alphaA) * progress];
+    return [UIColor colorWithRed:redA + (redB - redA) * progress green:greenA + (greenB - greenA) * progress blue:blueA + (blueB - blueA) * progress alpha:alphaA + (alphaB - alphaA) * progress];
 }
 
 @interface IMWStoryViewController () <UIScrollViewDelegate, IMWPullDownDismissControllerDelegate, IMWPullDownDismissControllerDragDelegate>
-- (BOOL)_canBeginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
-- (void)_beginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
-- (void)_dismissWithAnimation:(BOOL)animated;
-- (void)_restoreScrollViewsAfterDismissDrag;
-- (UIScrollView *)_innerScrollViewForGesture:(UIGestureRecognizer *)gesture;
+-(BOOL)_canBeginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
+-(void)_beginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
+-(void)_dismissWithAnimation:(BOOL)animated;
+-(void)_restoreScrollViewsAfterDismissDrag;
+-(UIScrollView *)_innerScrollViewForGesture:(UIGestureRecognizer *)gesture;
 @end
 
 @implementation IMWStoryViewController {
@@ -68,7 +64,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     BOOL _hasAppeared;
 }
 
-- (void)viewDidLoad {
+-(void)viewDidLoad {
     [super viewDidLoad];
     // Transparent root: moving the sheet away reveals the conversation list.
     self.view.backgroundColor = UIColor.clearColor;
@@ -124,10 +120,8 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _closeButton.tintColor = UIColor.secondaryLabelColor;
     _closeButton.backgroundColor = UIColor.tertiarySystemFillColor;
     _closeButton.layer.cornerRadius = kIMWCloseButtonSize / 2;
-    UIImageSymbolConfiguration *closeConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:15
-                                                                                                  weight:UIImageSymbolWeightSemibold];
-    [_closeButton setImage:[UIImage systemImageNamed:@"xmark" withConfiguration:closeConfiguration]
-                  forState:UIControlStateNormal];
+    UIImageSymbolConfiguration *closeConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:15 weight:UIImageSymbolWeightSemibold];
+    [_closeButton setImage:[UIImage systemImageNamed:@"xmark" withConfiguration:closeConfiguration] forState:UIControlStateNormal];
     [_closeButton addTarget:self action:@selector(_close) forControlEvents:UIControlEventTouchUpInside];
     _closeButton.accessibilityLabel = @"Close";
     [_contentContainer addSubview:_closeButton];
@@ -160,7 +154,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _dismissController.dragDelegate = self;
 }
 
-- (NSArray<IMWPageView *> *)_buildPages {
+-(NSArray<IMWPageView *> *)_buildPages {
     IMWDatabaseSnapshot *snapshot = self.snapshot;
     if (!snapshot) return @[];
 
@@ -168,9 +162,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
         [[IMWMessageTotalsView alloc] initWithMessageStats:snapshot.messageStats],
         [[IMWTopContactsView alloc] initWithContacts:snapshot.topContacts],
         [[IMWTopEmojiView alloc] initWithTotal:snapshot.totalEmojiSent favorites:snapshot.topEmoji],
-        [[IMWMonthlyActivityView alloc] initWithMonthlyStats:snapshot.monthlyMessageStats
-                                                       year:snapshot.year
-                                                 inProgress:snapshot.isInProgress]
+        [[IMWMonthlyActivityView alloc] initWithMonthlyStats:snapshot.monthlyMessageStats year:snapshot.year inProgress:snapshot.isInProgress]
     ]];
 
     if (snapshot.longestContactStreak) {
@@ -180,7 +172,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     return pages;
 }
 
-- (NSArray<UIColor *> *)_accentColorsForPages:(NSArray<IMWPageView *> *)pages {
+-(NSArray<UIColor *> *)_accentColorsForPages:(NSArray<IMWPageView *> *)pages {
     NSMutableArray<UIColor *> *accents = [NSMutableArray arrayWithCapacity:pages.count];
     for (IMWPageView *page in pages) {
         [accents addObject:page.accentColor];
@@ -188,7 +180,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     return accents;
 }
 
-- (void)viewDidLayoutSubviews {
+-(void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
 
     CGFloat width = CGRectGetWidth(self.view.bounds);
@@ -203,7 +195,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     [self _updateScrollEffects];
 }
 
-- (void)_layoutPages {
+-(void)_layoutPages {
     CGFloat height = CGRectGetHeight(self.view.bounds);
     UIEdgeInsets safe = self.view.safeAreaInsets;
     CGFloat top = safe.top + kIMWHeaderTop + kIMWCloseButtonSize + kIMWHeaderBottomGap;
@@ -219,12 +211,12 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _scrollView.contentSize = CGSizeMake(_pageWidth * _pages.count, height);
 }
 
-- (void)viewDidAppear:(BOOL)animated {
+-(void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [self beginPresentation];
 }
 
-- (void)beginPresentation {
+-(void)beginPresentation {
     if (_hasAppeared) return;
 
     [self.view layoutIfNeeded];
@@ -232,27 +224,27 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     [self _settleOnPage];
 }
 
-- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+-(void)scrollViewDidScroll:(UIScrollView *)scrollView {
     [self _updateScrollEffects];
 }
 
-- (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView {
+-(void)scrollViewWillBeginDragging:(UIScrollView *)scrollView {
     [_feedbackGenerator prepare];
 }
 
-- (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate {
+-(void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate {
     if (!decelerate) [self _settleOnPage];
 }
 
-- (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
+-(void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
     [self _settleOnPage];
 }
 
-- (void)scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView {
+-(void)scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView {
     [self _settleOnPage];
 }
 
-- (void)_updateScrollEffects {
+-(void)_updateScrollEffects {
     if (_pageWidth <= 0 || _pages.count == 0) return;
 
     CGFloat page = _scrollView.contentOffset.x / _pageWidth;
@@ -278,7 +270,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     [self _updateBackdropForPage:page];
 }
 
-- (void)_updateBackdropForPage:(CGFloat)page {
+-(void)_updateBackdropForPage:(CGFloat)page {
     if (_accents.count == 0) return;
 
     CGFloat clamped = IMWClamp(page, 0, (CGFloat)_accents.count - 1);
@@ -289,7 +281,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _backdrop.accentColor = IMWBlendColors(_accents[lower], _accents[upper], progress, self.traitCollection);
 }
 
-- (void)_settleOnPage {
+-(void)_settleOnPage {
     if (_pageWidth <= 0 || _pages.count == 0) return;
 
     CGFloat pagePosition = _scrollView.contentOffset.x / _pageWidth;
@@ -306,14 +298,14 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     if (pageChanged && _hasAppeared) [_feedbackGenerator selectionChanged];
 }
 
-- (void)_playPageIfNeeded:(NSUInteger)page {
+-(void)_playPageIfNeeded:(NSUInteger)page {
     if (page >= _pages.count || [_animatedPages containsIndex:page]) return;
 
     [_animatedPages addIndex:page];
     [_pages[page] playAnimations];
 }
 
-- (void)_preparePagesExcept:(NSUInteger)page {
+-(void)_preparePagesExcept:(NSUInteger)page {
     for (NSUInteger index = 0; index < _pages.count; index++) {
         if (index == page) continue;
         [_animatedPages removeIndex:index];
@@ -321,7 +313,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     }
 }
 
-- (void)_scrollToPage:(NSUInteger)page {
+-(void)_scrollToPage:(NSUInteger)page {
     if (_pageWidth <= 0 || page >= _pages.count) return;
 
     CGFloat offset = page * _pageWidth;
@@ -331,30 +323,30 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
 #pragma mark - Pull-down dismissal
 
-- (BOOL)pullDownDismissControllerShouldBeginWithGesture:(UIPanGestureRecognizer *)gesture {
+-(BOOL)pullDownDismissControllerShouldBeginWithGesture:(UIPanGestureRecognizer *)gesture {
     return [self _canBeginDismissDragWithGesture:gesture];
 }
 
-- (void)pullDownDismissControllerDidBeginDraggingWithGesture:(UIPanGestureRecognizer *)gesture {
+-(void)pullDownDismissControllerDidBeginDraggingWithGesture:(UIPanGestureRecognizer *)gesture {
     [self _beginDismissDragWithGesture:gesture];
 }
 
-- (void)pullDownDismissControllerWillDismiss {
+-(void)pullDownDismissControllerWillDismiss {
     _closeButton.enabled = NO;
 }
 
-- (void)pullDownDismissControllerDidCancel {
+-(void)pullDownDismissControllerDidCancel {
     [self _restoreScrollViewsAfterDismissDrag];
 }
 
-- (void)pullDownDismissControllerDidDismiss {
+-(void)pullDownDismissControllerDidDismiss {
     [self _dismissWithAnimation:NO];
 }
 
 // Returns the page-level vertical scroll view under the gesture, if any. The
 // horizontal pager is ignored: it belongs to page navigation, not to list
 // scrolling inside a card.
-- (UIScrollView *)_innerScrollViewForGesture:(UIGestureRecognizer *)gesture {
+-(UIScrollView *)_innerScrollViewForGesture:(UIGestureRecognizer *)gesture {
     CGPoint location = [gesture locationInView:self.view];
     UIView *view = [self.view hitTest:location withEvent:nil];
 
@@ -368,7 +360,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     return nil;
 }
 
-- (BOOL)_canBeginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture {
+-(BOOL)_canBeginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture {
     // Don't take over while the pager is still between pages: let the
     // horizontal swipe finish instead of stopping it mid-flight.
     if (_pageWidth > 0 && _pages.count > 0) {
@@ -387,7 +379,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     return YES;
 }
 
-- (void)_beginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture {
+-(void)_beginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture {
     // Freeze both panes while the finger owns the vertical translation, and
     // pin the pager exactly to its page so nothing snaps on release. Disabling
     // the pan recognizers themselves stops any residual horizontal tracking.
@@ -416,7 +408,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     }
 }
 
-- (void)_dismissWithAnimation:(BOOL)animated {
+-(void)_dismissWithAnimation:(BOOL)animated {
     if (self.dismissHandler) {
         self.dismissHandler(animated);
     } else {
@@ -424,7 +416,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     }
 }
 
-- (void)_restoreScrollViewsAfterDismissDrag {
+-(void)_restoreScrollViewsAfterDismissDrag {
     UIScrollView *inner = _activeInnerScrollView;
     _activeInnerScrollView = nil;
     if (inner) {
@@ -438,16 +430,15 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     [self _settleOnPage];
 }
 
-- (void)_close {
+-(void)_close {
     [self _dismissWithAnimation:YES];
 }
 
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+-(void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
 
     if (previousTraitCollection.userInterfaceStyle != self.traitCollection.userInterfaceStyle) {
         [self _updateScrollEffects];
     }
 }
-
 @end

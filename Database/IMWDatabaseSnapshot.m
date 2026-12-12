@@ -1,16 +1,15 @@
 #import "IMWDatabaseSnapshot.h"
 
 @implementation IMWDatabaseSnapshot
-
-+ (NSInteger)currentYear {
++(NSInteger)currentYear {
     return [[NSCalendar currentCalendar] component:NSCalendarUnitYear fromDate:[NSDate date]];
 }
 
-- (BOOL)isInProgress {
+-(BOOL)isInProgress {
     return self.year == [[self class] currentYear];
 }
 
-+ (instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
++(instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
     NSError *local = nil;
 
     IMWMessageDatabase *db = [[IMWMessageDatabase alloc] initWithError:&local];
@@ -26,6 +25,7 @@
         stats.received += month.received;
         stats.total += month.total;
     }
+
     if (months) contacts = [db getTopContactsForYear:year limit:5 error:&local];
     NSUInteger totalEmojiSent = 0;
     if (contacts) emoji = [db getTopEmojiCountsForYear:year limit:5 total:&totalEmojiSent error:&local];
@@ -51,5 +51,4 @@
     snapshot->_longestContactStreak = streak;
     return snapshot;
 }
-
 @end

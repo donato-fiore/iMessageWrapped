@@ -3,7 +3,5 @@
 @class IMWEmojiCount;
 
 @interface IMWTopEmojiView : IMWPageView
-
-- (instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites;
-
+-(instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites;
 @end

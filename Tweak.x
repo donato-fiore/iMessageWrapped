@@ -5,20 +5,17 @@
 %property (nonatomic, strong) UIBarButtonItem *imw_wrappedButtonItem;
 %property (nonatomic, strong) IMWDatabaseSnapshot *imw_databaseSnapshot;
 
-- (void)viewDidLoad {
+-(void)viewDidLoad {
     %orig;
 
     [self _imw_databaseSnapshotForCurrentYear];
 }
 
-- (void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
+-(void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
     %orig;
 
     if (![self imw_wrappedButtonItem]) {
-        self.imw_wrappedButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"calendar.badge.clock"]
-                                                                      style:UIBarButtonItemStylePlain
-                                                                     target:self
-                                                                     action:@selector(_imw_showWrappedViewController)];
+        self.imw_wrappedButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"calendar.badge.clock"] style:UIBarButtonItemStylePlain target:self action:@selector(_imw_showWrappedViewController)];
         self.imw_wrappedButtonItem.accessibilityLabel = @"iMessage Wrapped";
     }
 
@@ -32,7 +29,7 @@
 }
 
 %new
-- (void)_imw_showWrappedViewController {
+-(void)_imw_showWrappedViewController {
     if (!self.imw_databaseSnapshot) return;
 
     IMWWelcomeViewController *welcome = [[IMWWelcomeViewController alloc] init];
@@ -44,7 +41,7 @@
 }
 
 %new
-- (void)_imw_databaseSnapshotForCurrentYear {
+-(void)_imw_databaseSnapshotForCurrentYear {
     NSError *error = nil;
     NSInteger year = [IMWDatabaseSnapshot currentYear];
 
@@ -55,5 +52,4 @@
     }
     self.imw_databaseSnapshot = snapshot;
 }
-
 %end

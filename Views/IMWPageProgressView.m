@@ -13,7 +13,7 @@ static CGFloat const kIMWProgressSpacing = 6;
     CAShapeLayer *_fillLayer;
 }
 
-- (instancetype)initWithFrame:(CGRect)frame {
+-(instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (!self) return nil;
 
@@ -33,7 +33,7 @@ static CGFloat const kIMWProgressSpacing = 6;
     return self;
 }
 
-- (void)layoutSubviews {
+-(void)layoutSubviews {
     [super layoutSubviews];
 
     CGFloat inset = kIMWProgressLineWidth / 2;
@@ -52,7 +52,7 @@ static CGFloat const kIMWProgressSpacing = 6;
     [CATransaction commit];
 }
 
-- (void)setProgress:(CGFloat)progress {
+-(void)setProgress:(CGFloat)progress {
     _progress = MAX(0, MIN(1, progress));
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
@@ -60,23 +60,22 @@ static CGFloat const kIMWProgressSpacing = 6;
     [CATransaction commit];
 }
 
-- (void)setFillColor:(UIColor *)fillColor {
+-(void)setFillColor:(UIColor *)fillColor {
     _fillColor = fillColor;
     [self _applyColors];
 }
 
-- (void)_applyColors {
+-(void)_applyColors {
     UIColor *fill = [_fillColor resolvedColorWithTraitCollection:self.traitCollection];
     UIColor *track = [[UIColor.labelColor colorWithAlphaComponent:0.15] resolvedColorWithTraitCollection:self.traitCollection];
     _fillLayer.strokeColor = fill.CGColor;
     _trackLayer.strokeColor = track.CGColor;
 }
 
-- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+-(void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
     [self _applyColors];
 }
-
 @end
 
 @implementation IMWPageProgressView {
@@ -84,7 +83,7 @@ static CGFloat const kIMWProgressSpacing = 6;
     NSUInteger _currentPage;
 }
 
-- (instancetype)initWithColors:(NSArray<UIColor *> *)colors {
+-(instancetype)initWithColors:(NSArray<UIColor *> *)colors {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -121,34 +120,32 @@ static CGFloat const kIMWProgressSpacing = 6;
     return self;
 }
 
-- (void)setPage:(CGFloat)page {
+-(void)setPage:(CGFloat)page {
     if (_segments.count == 0) return;
 
     NSUInteger pageIndex = MIN((NSUInteger)lround(MAX(0, page)), _segments.count - 1);
     _currentPage = pageIndex;
 
-    self.accessibilityValue = [NSString stringWithFormat:@"Page %lu of %lu",
-                                                         (unsigned long)(_currentPage + 1),
-                                                         (unsigned long)_segments.count];
+    self.accessibilityValue = [NSString stringWithFormat:@"Page %lu of %lu", (unsigned long)(_currentPage + 1), (unsigned long)_segments.count];
 
     [_segments enumerateObjectsUsingBlock:^(IMWProgressSegmentView *segment, NSUInteger index, BOOL *stop) {
         segment.progress = page - (CGFloat)index + 1;
     }];
 }
 
-- (void)accessibilityIncrement {
+-(void)accessibilityIncrement {
     if (_currentPage + 1 < _segments.count && self.pageSelectedHandler) {
         self.pageSelectedHandler(_currentPage + 1);
     }
 }
 
-- (void)accessibilityDecrement {
+-(void)accessibilityDecrement {
     if (_currentPage > 0 && self.pageSelectedHandler) {
         self.pageSelectedHandler(_currentPage - 1);
     }
 }
 
-- (void)_handleTap:(UITapGestureRecognizer *)tap {
+-(void)_handleTap:(UITapGestureRecognizer *)tap {
     CGFloat x = [tap locationInView:self].x;
     for (NSUInteger index = 0; index < _segments.count; index++) {
         CGRect frame = _segments[index].frame;
@@ -158,5 +155,4 @@ static CGFloat const kIMWProgressSpacing = 6;
         }
     }
 }
-
 @end

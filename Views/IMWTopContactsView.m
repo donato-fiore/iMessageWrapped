@@ -9,11 +9,11 @@ static NSUInteger const kIMWContactLimit = 5;
     NSMutableArray<UIView *> *_cards;
 }
 
-- (UIColor *)accentColor {
+-(UIColor *)accentColor {
     return UIColor.systemGreenColor;
 }
 
-- (instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts {
+-(instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -37,6 +37,7 @@ static NSUInteger const kIMWContactLimit = 5;
         [cards addArrangedSubview:card];
         [_cards addObject:card];
     }
+
     if (count == 0) {
         UILabel *empty = [self captionLabelWithText:@"No contacts for this year"];
         empty.numberOfLines = 0;
@@ -73,7 +74,7 @@ static NSUInteger const kIMWContactLimit = 5;
     return self;
 }
 
-- (UIView *)_cardForContact:(IMWContactStats *)contact {
+-(UIView *)_cardForContact:(IMWContactStats *)contact {
     UIImageView *avatar = [[UIImageView alloc] initWithImage:contact.contactImage];
     avatar.contentMode = UIViewContentModeScaleAspectFill;
     avatar.clipsToBounds = YES;
@@ -136,7 +137,7 @@ static NSUInteger const kIMWContactLimit = 5;
     return card;
 }
 
-- (void)prepareForDisplay {
+-(void)prepareForDisplay {
     for (IMWCounterLabel *counter in _counters) {
         [counter reset];
     }
@@ -145,22 +146,16 @@ static NSUInteger const kIMWContactLimit = 5;
     }
 }
 
-- (void)playAnimations {
+-(void)playAnimations {
     for (IMWCounterLabel *counter in _counters) {
         [counter startCounting];
     }
 
     UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction;
     [_cards enumerateObjectsUsingBlock:^(UIView *card, NSUInteger index, BOOL *stop) {
-        [UIView animateWithDuration:0.9
-                              delay:index * 0.1
-             usingSpringWithDamping:0.7
-              initialSpringVelocity:0.5
-                            options:options
-                         animations:^{
+        [UIView animateWithDuration:0.9 delay:index * 0.1 usingSpringWithDamping:0.7 initialSpringVelocity:0.5 options:options animations:^{
             card.transform = CGAffineTransformIdentity;
         } completion:nil];
     }];
 }
-
 @end

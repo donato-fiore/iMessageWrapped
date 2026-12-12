@@ -16,7 +16,7 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     BOOL _settling;
 }
 
-- (instancetype)initWithView:(UIView *)view sheet:(UIView *)sheet {
+-(instancetype)initWithView:(UIView *)view sheet:(UIView *)sheet {
     self = [super init];
     if (!self) return nil;
 
@@ -36,19 +36,19 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     return self;
 }
 
-- (BOOL)isInteracting {
+-(BOOL)isInteracting {
     return _dragging || _settling;
 }
 
-- (BOOL)isEnabled {
+-(BOOL)isEnabled {
     return _gesture.enabled;
 }
 
-- (void)setEnabled:(BOOL)enabled {
+-(void)setEnabled:(BOOL)enabled {
     _gesture.enabled = enabled;
 }
 
-- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
+-(BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
     if (_settling) return NO;
 
     UIPanGestureRecognizer *pan = (UIPanGestureRecognizer *)gestureRecognizer;
@@ -71,12 +71,11 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     return YES;
 }
 
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
-    shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
+-(BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
     return [otherGestureRecognizer isKindOfClass:UIPanGestureRecognizer.class] && [otherGestureRecognizer.view isKindOfClass:UIScrollView.class];
 }
 
-- (void)_handlePan:(UIPanGestureRecognizer *)gesture {
+-(void)_handlePan:(UIPanGestureRecognizer *)gesture {
     switch (gesture.state) {
         case UIGestureRecognizerStateBegan: {
             _dragging = YES;
@@ -102,7 +101,7 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     }
 }
 
-- (void)_updateWithTranslation:(CGFloat)translation {
+-(void)_updateWithTranslation:(CGFloat)translation {
     if (!_dragging) return;
 
     CGFloat offset = translation;
@@ -111,7 +110,7 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     _sheet.transform = CGAffineTransformMakeTranslation(0, offset);
 }
 
-- (void)_endWithVelocity:(CGFloat)velocity {
+-(void)_endWithVelocity:(CGFloat)velocity {
     if (!_dragging) return;
     _dragging = NO;
 
@@ -129,7 +128,7 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     }
 }
 
-- (void)_commitWithVelocity:(CGFloat)velocity {
+-(void)_commitWithVelocity:(CGFloat)velocity {
     _settling = YES;
     _gesture.enabled = NO;
     _sheet.userInteractionEnabled = NO;
@@ -142,12 +141,7 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     CGFloat remaining = MAX(1.0, height - translation);
     CGFloat springVelocity = MIN(4.0, MAX(0.0, velocity) / remaining);
 
-    [UIView animateWithDuration:0.32
-                          delay:0
-         usingSpringWithDamping:1.0
-          initialSpringVelocity:springVelocity
-                        options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
-                     animations:^{
+    [UIView animateWithDuration:0.32 delay:0 usingSpringWithDamping:1.0 initialSpringVelocity:springVelocity options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
         self->_sheet.transform = CGAffineTransformMakeTranslation(0, height);
     } completion:^(BOOL finished) {
         self->_settling = NO;
@@ -156,14 +150,11 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
     }];
 }
 
-- (void)_cancel {
+-(void)_cancel {
     _settling = YES;
 
     UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionAllowUserInteraction;
-    [UIView animateWithDuration:0.3
-                          delay:0
-                        options:options
-                     animations:^{
+    [UIView animateWithDuration:0.3 delay:0 options:options animations:^{
         self->_sheet.transform = CGAffineTransformIdentity;
     } completion:^(BOOL finished) {
         self->_settling = NO;
@@ -173,5 +164,4 @@ static CGFloat const kIMWDismissUpwardResistance = 0.18;
         if (dragDelegate) [dragDelegate pullDownDismissControllerDidCancel];
     }];
 }
-
 @end

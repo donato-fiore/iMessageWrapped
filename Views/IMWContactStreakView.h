@@ -3,7 +3,5 @@
 @class IMWContactStreak;
 
 @interface IMWContactStreakView : IMWPageView
-
-- (instancetype)initWithStreak:(IMWContactStreak *)streak;
-
+-(instancetype)initWithStreak:(IMWContactStreak *)streak;
 @end
