@@ -13,7 +13,7 @@ static NSUInteger const kIMWContactLimit = 5;
     return UIColor.systemGreenColor;
 }
 
--(instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts {
+-(instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -39,7 +39,8 @@ static NSUInteger const kIMWContactLimit = 5;
     }
 
     if (count == 0) {
-        UILabel *empty = [self captionLabelWithText:@"No contacts for this year"];
+        NSString *emptyText = inProgress ? @"No contacts for this year" : [NSString stringWithFormat:@"No contacts in %ld", (long)year];
+        UILabel *empty = [self captionLabelWithText:emptyText];
         empty.numberOfLines = 0;
         [cards addArrangedSubview:empty];
     }

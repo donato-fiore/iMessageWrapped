@@ -12,7 +12,7 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     return UIColor.systemRedColor;
 }
 
--(instancetype)initWithStreak:(IMWContactStreak *)streak {
+-(instancetype)initWithStreak:(IMWContactStreak *)streak year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -83,7 +83,7 @@ static CGFloat const kIMWStreakAvatarSize = 110;
         formatter.timeStyle = NSDateIntervalFormatterNoStyle;
         dates.text = [formatter stringFromDate:streak.startDate toDate:streak.endDate];
     } else {
-        headline.text = @"No message streak this year";
+        headline.text = inProgress ? @"No message streak this year" : [NSString stringWithFormat:@"No message streak in %ld", (long)year];
         headline.font = [UIFont systemFontOfSize:20 weight:UIFontWeightMedium];
     }
 

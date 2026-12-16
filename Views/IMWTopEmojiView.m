@@ -14,7 +14,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
     return UIColor.systemOrangeColor;
 }
 
--(instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites {
+-(instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -29,10 +29,11 @@ static CGFloat const kIMWEmojiTileSize = 56;
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
 
-    UILabel *caption = [self captionLabelWithText:@"emoji this year"];
+    NSString *yearText = inProgress ? @"this year" : [NSString stringWithFormat:@"in %ld", (long)year];
+    UILabel *caption = [self captionLabelWithText:[NSString stringWithFormat:@"emoji %@", yearText]];
 
     NSUInteger count = MIN(favorites.count, kIMWFavoriteLimit);
-    NSString *sectionText = count ? @"YOUR FAVORITES" : @"NO FAVORITES THIS YEAR";
+    NSString *sectionText = count ? @"YOUR FAVORITES" : [NSString stringWithFormat:@"NO FAVORITES %@", yearText.uppercaseString];
     UILabel *section = [self sectionLabelWithText:sectionText];
 
     UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, _totalCounter, caption, section]];

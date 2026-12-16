@@ -7,7 +7,7 @@
     IMWCounterLabel *_receivedCounter;
 }
 
--(instancetype)initWithMessageStats:(IMWMessageStats)stats {
+-(instancetype)initWithMessageStats:(IMWMessageStats)stats year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -20,7 +20,8 @@
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
 
-    NSString *captionText = stats.total == 1 ? @"message this year" : @"messages this year";
+    NSString *yearText = inProgress ? @"this year" : [NSString stringWithFormat:@"in %ld", (long)year];
+    NSString *captionText = [NSString stringWithFormat:@"%@ %@", stats.total == 1 ? @"message" : @"messages", yearText];
     UILabel *caption = [self captionLabelWithText:captionText];
 
     _sentCounter = [self _statCounterWithUpperBound:stats.sent];

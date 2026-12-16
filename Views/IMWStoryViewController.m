@@ -159,14 +159,14 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     if (!snapshot) return @[];
 
     NSMutableArray<IMWPageView *> *pages = [NSMutableArray arrayWithArray:@[
-        [[IMWMessageTotalsView alloc] initWithMessageStats:snapshot.messageStats],
-        [[IMWTopContactsView alloc] initWithContacts:snapshot.topContacts],
-        [[IMWTopEmojiView alloc] initWithTotal:snapshot.totalEmojiSent favorites:snapshot.topEmoji],
+        [[IMWMessageTotalsView alloc] initWithMessageStats:snapshot.messageStats year:snapshot.year inProgress:snapshot.isInProgress],
+        [[IMWTopContactsView alloc] initWithContacts:snapshot.topContacts year:snapshot.year inProgress:snapshot.isInProgress],
+        [[IMWTopEmojiView alloc] initWithTotal:snapshot.totalEmojiSent favorites:snapshot.topEmoji year:snapshot.year inProgress:snapshot.isInProgress],
         [[IMWMonthlyActivityView alloc] initWithMonthlyStats:snapshot.monthlyMessageStats year:snapshot.year inProgress:snapshot.isInProgress]
     ]];
 
     if (snapshot.longestContactStreak) {
-        [pages addObject:[[IMWContactStreakView alloc] initWithStreak:snapshot.longestContactStreak]];
+        [pages addObject:[[IMWContactStreakView alloc] initWithStreak:snapshot.longestContactStreak year:snapshot.year inProgress:snapshot.isInProgress]];
     }
 
     return pages;
