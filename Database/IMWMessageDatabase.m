@@ -387,6 +387,20 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return [topCounts copy];
 }
 
+-(NSArray<NSNumber *> *)getAvailableYearsWithError:(NSError **)error {
+    NSString *query = [NSString stringWithFormat:
+        @"SELECT DISTINCT CAST(strftime('%%Y', seconds + 978307200, 'unixepoch', 'localtime') AS INTEGER) AS year "
+         "FROM (%@) ORDER BY year DESC",
+        _messageSource];
+    NSMutableArray<NSNumber *> *years = [NSMutableArray array];
+    BOOL success = [self _executeQuery:query bindings:nil rowHandler:^BOOL(sqlite3_stmt *stmt) {
+        sqlite3_int64 year = sqlite3_column_int64(stmt, 0);
+        if (year >= 2001 && year <= 9999) [years addObject:@(year)];
+        return YES;
+    } error:error];
+    return success ? [years copy] : nil;
+}
+
 -(NSArray<NSNumber *> *)_boundsForYear:(NSInteger)year error:(NSError **)error {
     if (year < 2001 || year > 9999) {
         if (error) *error = IMWError(1003, @"Year must be between 2001 and 9999.");

@@ -34,4 +34,6 @@ FOUNDATION_EXPORT BOOL g_filterLikelyWordleEmojis;
 -(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error;
 // The total includes all detected outgoing emoji before the favorites filter.
 -(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit total:(NSUInteger *)total error:(NSError **)error;
+// Returns the years that contain at least one message, newest first.
+-(NSArray<NSNumber *> *)getAvailableYearsWithError:(NSError **)error;
 @end

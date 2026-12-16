@@ -9,13 +9,14 @@
 @implementation IMWWelcomeViewController {
     UIView *_introContainer;
     UILabel *_kickerLabel;
-    UILabel *_yearLabel;
+    UIButton *_yearButton;
     UIView *_rule;
     UILabel *_titleLabel;
     UILabel *_subtitleLabel;
     UIButton *_startButton;
     IMWPullDownDismissController *_introDismissController;
     IMWStoryViewController *_story;
+    NSArray<NSNumber *> *_availableYears;
     BOOL _hasAnimated;
 }
 
@@ -28,7 +29,15 @@
     _introContainer.backgroundColor = UIColor.systemBackgroundColor;
     [self.view addSubview:_introContainer];
 
+    _availableYears = [self _selectableYears];
+
     IMWDatabaseSnapshot *snapshot = self.snapshot;
+    // If the current year isn't selectable (e.g. early January), fall back to the newest available year.
+    if (_availableYears.count > 0 && (!snapshot || ![_availableYears containsObject:@(snapshot.year)])) {
+        IMWDatabaseSnapshot *fallback = [IMWDatabaseSnapshot snapshotForYear:_availableYears.firstObject.integerValue error:NULL];
+        if (fallback) snapshot = fallback;
+    }
+    self.snapshot = snapshot;
 
     _kickerLabel = [UILabel new];
     _kickerLabel.text = @"iMessage Wrapped";
@@ -37,13 +46,14 @@
     _kickerLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [_introContainer addSubview:_kickerLabel];
 
-    _yearLabel = [UILabel new];
-    _yearLabel.text = snapshot ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"";
-    _yearLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
-    _yearLabel.textColor = UIColor.systemBlueColor;
-    _yearLabel.textAlignment = NSTextAlignmentRight;
-    _yearLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [_introContainer addSubview:_yearLabel];
+    _yearButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    _yearButton.translatesAutoresizingMaskIntoConstraints = NO;
+    _yearButton.tintColor = UIColor.systemBlueColor;
+    _yearButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentRight;
+    _yearButton.accessibilityLabel = @"Year";
+    _yearButton.accessibilityHint = @"Opens a menu to choose a year";
+    [self _updateYearButton];
+    [_introContainer addSubview:_yearButton];
 
     _rule = [UIView new];
     _rule.backgroundColor = UIColor.separatorColor;
@@ -51,19 +61,12 @@
     [_introContainer addSubview:_rule];
 
     _titleLabel = [UILabel new];
-    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
-    paragraph.lineHeightMultiple = 0.9;
-    _titleLabel.attributedText = [[NSAttributedString alloc] initWithString:@"Your year,\nwrapped." attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:56 weight:UIFontWeightBlack],
-        NSForegroundColorAttributeName: UIColor.labelColor,
-        NSParagraphStyleAttributeName: paragraph
-    }];
+    _titleLabel.attributedText = [self _titleForSnapshot:snapshot];
     _titleLabel.numberOfLines = 0;
     _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSString *subtitle = snapshot.isInProgress ? @"A look back at your year so far." : @"A look back at your messages, emoji, and people.";
     _subtitleLabel = [UILabel new];
-    _subtitleLabel.text = snapshot ? subtitle : @"No message data available.";
+    _subtitleLabel.text = [self _subtitleForSnapshot:snapshot];
     _subtitleLabel.font = [UIFont systemFontOfSize:17];
     _subtitleLabel.textColor = UIColor.secondaryLabelColor;
     _subtitleLabel.numberOfLines = 0;
@@ -94,10 +97,12 @@
     [NSLayoutConstraint activateConstraints:@[
         [_kickerLabel.topAnchor constraintEqualToAnchor:safe.topAnchor constant:24],
         [_kickerLabel.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
-        [_kickerLabel.trailingAnchor constraintLessThanOrEqualToAnchor:_yearLabel.leadingAnchor constant:-12],
+        [_kickerLabel.trailingAnchor constraintLessThanOrEqualToAnchor:_yearButton.leadingAnchor constant:-12],
 
-        [_yearLabel.centerYAnchor constraintEqualToAnchor:_kickerLabel.centerYAnchor],
-        [_yearLabel.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32],
+        [_yearButton.centerYAnchor constraintEqualToAnchor:_kickerLabel.centerYAnchor],
+        [_yearButton.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32],
+        [_yearButton.widthAnchor constraintGreaterThanOrEqualToConstant:44],
+        [_yearButton.heightAnchor constraintGreaterThanOrEqualToConstant:44],
 
         [_rule.topAnchor constraintEqualToAnchor:_kickerLabel.bottomAnchor constant:16],
         [_rule.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
@@ -123,7 +128,7 @@
 }
 
 -(void)_prepareEntranceAnimation {
-    for (UIView *view in @[_kickerLabel, _yearLabel, _rule]) {
+    for (UIView *view in @[_kickerLabel, _yearButton, _rule]) {
         view.alpha = 0;
     }
     for (UIView *view in @[_titleLabel, _subtitleLabel, _startButton]) {
@@ -139,7 +144,7 @@
 
     [UIView animateWithDuration:0.5 delay:0.15 options:UIViewAnimationOptionCurveEaseOut animations:^{
         self->_kickerLabel.alpha = 1;
-        self->_yearLabel.alpha = 1;
+        self->_yearButton.alpha = 1;
         self->_rule.alpha = 1;
     } completion:nil];
 
@@ -162,6 +167,101 @@
     [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformIdentity;
     } completion:nil];
+}
+
+-(NSArray<NSNumber *> *)_selectableYears {
+    NSError *error = nil;
+    NSArray<NSNumber *> *years = [IMWDatabaseSnapshot availableYearsWithError:&error];
+    if (error) NSLog(@"[iMessageWrapped] Failed to load available years: %@", error);
+    if (years.count == 0) return @[];
+    // During the first week of January, leave out the still-in-progress current year.
+    if (![IMWDatabaseSnapshot isWithinFirstWeekOfJanuary]) return years;
+
+    NSInteger currentYear = [IMWDatabaseSnapshot currentYear];
+    NSMutableArray<NSNumber *> *selectable = [NSMutableArray arrayWithCapacity:years.count];
+    for (NSNumber *year in years) {
+        if (year.integerValue != currentYear) [selectable addObject:year];
+    }
+    return [selectable copy];
+}
+
+-(NSAttributedString *)_titleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
+    NSString *yearText = (snapshot && !snapshot.isInProgress) ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"year";
+    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
+    paragraph.lineHeightMultiple = 0.9;
+    return [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"Your %@,\nwrapped.", yearText] attributes:@{
+        NSFontAttributeName: [UIFont systemFontOfSize:56 weight:UIFontWeightBlack],
+        NSForegroundColorAttributeName: UIColor.labelColor,
+        NSParagraphStyleAttributeName: paragraph
+    }];
+}
+
+-(NSString *)_subtitleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
+    if (!snapshot) return @"No message data available.";
+    return snapshot.isInProgress ? @"A look back at your year so far." : @"A look back at your messages, emoji, and people.";
+}
+
+-(UIMenu *)_yearMenu {
+    if (_availableYears.count == 0) return nil;
+
+    NSInteger selectedYear = self.snapshot.year;
+    NSMutableArray<UIAction *> *actions = [NSMutableArray arrayWithCapacity:_availableYears.count];
+    __weak typeof(self) weakSelf = self;
+    for (NSNumber *yearNumber in _availableYears) {
+        NSInteger year = yearNumber.integerValue;
+        UIAction *action = [UIAction actionWithTitle:[NSString stringWithFormat:@"%ld", (long)year] image:nil identifier:nil handler:^(UIAction *selectedAction) {
+            [weakSelf _selectYear:year];
+        }];
+        action.state = year == selectedYear ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [actions addObject:action];
+    }
+    return [UIMenu menuWithTitle:@"" children:actions];
+}
+
+-(NSAttributedString *)_yearButtonTitleForYear:(NSInteger)year {
+    UIFont *font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    NSDictionary<NSAttributedStringKey, id> *attributes = @{
+        NSFontAttributeName: font,
+        NSForegroundColorAttributeName: UIColor.systemBlueColor
+    };
+    NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%ld", (long)year] attributes:attributes];
+    if (_availableYears.count == 0) return title;
+
+    UIImage *chevron = [UIImage systemImageNamed:@"chevron.up.chevron.down" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:8 weight:UIImageSymbolWeightSemibold]];
+    if (!chevron) return title;
+    chevron = [chevron imageWithTintColor:UIColor.systemBlueColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+    NSTextAttachment *attachment = [[NSTextAttachment alloc] init];
+    attachment.image = chevron;
+    attachment.bounds = CGRectMake(0, (font.capHeight - chevron.size.height) / 2, chevron.size.width, chevron.size.height);
+    [title appendAttributedString:[[NSAttributedString alloc] initWithString:@" " attributes:attributes]];
+    [title appendAttributedString:[NSAttributedString attributedStringWithAttachment:attachment]];
+    return title;
+}
+
+-(void)_updateYearButton {
+    IMWDatabaseSnapshot *snapshot = self.snapshot;
+    NSString *title = snapshot ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"";
+    [_yearButton setAttributedTitle:snapshot ? [self _yearButtonTitleForYear:snapshot.year] : nil forState:UIControlStateNormal];
+    _yearButton.accessibilityValue = title.length ? title : nil;
+    _yearButton.menu = [self _yearMenu];
+    _yearButton.showsMenuAsPrimaryAction = _availableYears.count > 0;
+}
+
+-(void)_selectYear:(NSInteger)year {
+    if (self.snapshot.year == year) return;
+
+    NSError *error = nil;
+    IMWDatabaseSnapshot *snapshot = [IMWDatabaseSnapshot snapshotForYear:year error:&error];
+    if (!snapshot) {
+        NSLog(@"[iMessageWrapped] Failed to load snapshot for %ld: %@", (long)year, error);
+        return;
+    }
+
+    self.snapshot = snapshot;
+    _titleLabel.attributedText = [self _titleForSnapshot:snapshot];
+    _subtitleLabel.text = [self _subtitleForSnapshot:snapshot];
+    _startButton.enabled = YES;
+    [self _updateYearButton];
 }
 
 #pragma mark - Pull-down dismissal

@@ -2,7 +2,26 @@
 
 @implementation IMWDatabaseSnapshot
 +(NSInteger)currentYear {
-    return [[NSCalendar currentCalendar] component:NSCalendarUnitYear fromDate:[NSDate date]];
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    calendar.timeZone = NSTimeZone.localTimeZone;
+    return [calendar component:NSCalendarUnitYear fromDate:[NSDate date]];
+}
+
++(NSArray<NSNumber *> *)availableYearsWithError:(NSError **)error {
+    NSError *local = nil;
+    IMWMessageDatabase *db = [[IMWMessageDatabase alloc] initWithError:&local];
+    if (!db) {
+        if (error) *error = local;
+        return nil;
+    }
+    return [db getAvailableYearsWithError:error];
+}
+
++(BOOL)isWithinFirstWeekOfJanuary {
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    calendar.timeZone = NSTimeZone.localTimeZone;
+    NSDateComponents *components = [calendar components:NSCalendarUnitMonth | NSCalendarUnitDay fromDate:[NSDate date]];
+    return components.month == 1 && components.day <= 7;
 }
 
 -(BOOL)isInProgress {
