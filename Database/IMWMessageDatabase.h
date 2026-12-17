@@ -14,6 +14,7 @@ FOUNDATION_EXPORT BOOL g_filterLikelyWordleEmojis;
 
 @interface IMWContactStreak : NSObject
 @property (nonatomic, copy, readonly) NSString *contactName;
+@property (nonatomic, strong, readonly) IMWContactStats *contact;
 @property (nonatomic, strong, readonly) UIImage *contactImage;
 @property (nonatomic, readonly) NSUInteger days;
 @property (nonatomic, strong, readonly) NSDate *startDate;

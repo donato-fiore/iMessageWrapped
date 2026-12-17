@@ -48,13 +48,14 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 
 @interface IMWContactStreak ()
 @property (nonatomic, copy, readwrite) NSString *contactName;
-@property (nonatomic, strong, readwrite) UIImage *contactImage;
+@property (nonatomic, strong, readwrite) IMWContactStats *contact;
 @property (nonatomic, readwrite) NSUInteger days;
 @property (nonatomic, strong, readwrite) NSDate *startDate;
 @property (nonatomic, strong, readwrite) NSDate *endDate;
 @end
 
 @implementation IMWContactStreak
+- (UIImage *)contactImage { return self.contact.contactImage; }
 @end
 
 @implementation IMWMessageDatabase {
@@ -268,7 +269,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 
     IMWContactStats *contact = [[IMWContactStats alloc] initWithIdentifier:winner stats:(IMWMessageStats){0}];
     best.contactName = contact.displayName.length ? contact.displayName : winner;
-    best.contactImage = contact.contactImage;
+    best.contact = contact;
     return best;
 }
 

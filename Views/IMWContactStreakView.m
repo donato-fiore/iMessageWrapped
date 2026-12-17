@@ -1,3 +1,4 @@
+#import "Core/IMWContactAvatar.h"
 #import "IMWContactStreakView.h"
 #import "../Database/IMWMessageDatabase.h"
 
@@ -20,25 +21,20 @@ static CGFloat const kIMWStreakAvatarSize = 110;
 
     _avatar = [UIView new];
 
-    UIImageView *photo = [[UIImageView alloc] initWithImage:streak.contactImage];
-    photo.backgroundColor = streak.contactImage ? [UIColor systemYellowColor] : [UIColor tertiarySystemGroupedBackgroundColor];
-    photo.contentMode = UIViewContentModeScaleAspectFill;
-    photo.layer.cornerRadius = kIMWStreakAvatarSize / 2;
-    photo.clipsToBounds = YES;
-    photo.translatesAutoresizingMaskIntoConstraints = NO;
-    [_avatar addSubview:photo];
-
-    if (!streak.contactImage) {
-        NSString *symbol = streak ? @"person.fill" : @"flame";
-        UIImageView *placeholder = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol]];
+    UIView *photo;
+    if (streak) {
+        photo = IMWContactAvatar(streak.contact, kIMWStreakAvatarSize);
+        if (streak.contactImage) photo.backgroundColor = [UIColor systemYellowColor];
+    } else {
+        UIImageView *placeholder = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"flame"]];
+        placeholder.contentMode = UIViewContentModeCenter;
         placeholder.tintColor = [UIColor secondaryLabelColor];
+        placeholder.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
+        placeholder.layer.cornerRadius = kIMWStreakAvatarSize / 2;
         placeholder.translatesAutoresizingMaskIntoConstraints = NO;
-        [photo addSubview:placeholder];
-        [NSLayoutConstraint activateConstraints:@[
-            [placeholder.centerXAnchor constraintEqualToAnchor:photo.centerXAnchor],
-            [placeholder.centerYAnchor constraintEqualToAnchor:photo.centerYAnchor]
-        ]];
+        photo = placeholder;
     }
+    [_avatar addSubview:photo];
 
     UIImageSymbolConfiguration *flameConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:24 weight:UIImageSymbolWeightSemibold];
     _flame = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"flame.fill" withConfiguration:flameConfiguration]];
