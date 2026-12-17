@@ -1,5 +1,6 @@
+#import "Core/IMWContactAvatar.h"
 #import "IMWTopContactsView.h"
-#import "IMWCounterLabel.h"
+#import "Core/IMWCounterLabel.h"
 #import "../Database/model/IMWContactStats.h"
 
 static NSUInteger const kIMWContactLimit = 5;
@@ -9,11 +10,11 @@ static NSUInteger const kIMWContactLimit = 5;
     NSMutableArray<UIView *> *_cards;
 }
 
--(UIColor *)accentColor {
-    return UIColor.systemGreenColor;
+- (UIColor *)accentColor {
+    return [UIColor systemGreenColor];
 }
 
--(instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts year:(NSInteger)year inProgress:(BOOL)inProgress {
+- (instancetype)initWithContacts:(NSArray<IMWContactStats *> *)contacts year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -75,18 +76,13 @@ static NSUInteger const kIMWContactLimit = 5;
     return self;
 }
 
--(UIView *)_cardForContact:(IMWContactStats *)contact {
-    UIImageView *avatar = [[UIImageView alloc] initWithImage:contact.contactImage];
-    avatar.contentMode = UIViewContentModeScaleAspectFill;
-    avatar.clipsToBounds = YES;
-    avatar.backgroundColor = UIColor.systemGray4Color;
-    avatar.layer.cornerRadius = 24;
-    avatar.translatesAutoresizingMaskIntoConstraints = NO;
+- (UIView *)_cardForContact:(IMWContactStats *)contact {
+    UIView *avatar = IMWContactAvatar(contact, 48);
 
     UILabel *name = [UILabel new];
     name.text = contact.displayName.length ? contact.displayName : contact.contactIdentifier;
     name.font = [UIFont boldSystemFontOfSize:17];
-    name.textColor = UIColor.labelColor;
+    name.textColor = [UIColor labelColor];
     name.lineBreakMode = NSLineBreakByTruncatingTail;
     [name setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
 
@@ -98,7 +94,7 @@ static NSUInteger const kIMWContactLimit = 5;
 
     for (IMWCounterLabel *counter in @[sent, received]) {
         counter.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium];
-        counter.textColor = UIColor.secondaryLabelColor;
+        counter.textColor = [UIColor secondaryLabelColor];
         counter.adjustsFontSizeToFitWidth = YES;
         counter.minimumScaleFactor = 0.8;
         [_counters addObject:counter];
@@ -107,7 +103,7 @@ static NSUInteger const kIMWContactLimit = 5;
     UILabel *dot = [UILabel new];
     dot.text = @"·";
     dot.font = [UIFont systemFontOfSize:12 weight:UIFontWeightBold];
-    dot.textColor = UIColor.tertiaryLabelColor;
+    dot.textColor = [UIColor tertiaryLabelColor];
     dot.isAccessibilityElement = NO;
 
     UIStackView *counts = [[UIStackView alloc] initWithArrangedSubviews:@[sent, dot, received]];
@@ -124,7 +120,7 @@ static NSUInteger const kIMWContactLimit = 5;
     card.axis = UILayoutConstraintAxisHorizontal;
     card.alignment = UIStackViewAlignmentCenter;
     card.spacing = 12;
-    card.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    card.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     card.layer.cornerRadius = 16;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.layoutMargins = UIEdgeInsetsMake(10, 10, 10, 14);
@@ -138,7 +134,7 @@ static NSUInteger const kIMWContactLimit = 5;
     return card;
 }
 
--(void)prepareForDisplay {
+- (void)prepareForDisplay {
     for (IMWCounterLabel *counter in _counters) {
         [counter reset];
     }
@@ -147,7 +143,7 @@ static NSUInteger const kIMWContactLimit = 5;
     }
 }
 
--(void)playAnimations {
+- (void)playAnimations {
     for (IMWCounterLabel *counter in _counters) {
         [counter startCounting];
     }
@@ -159,4 +155,5 @@ static NSUInteger const kIMWContactLimit = 5;
         } completion:nil];
     }];
 }
+
 @end

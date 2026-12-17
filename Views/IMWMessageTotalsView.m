@@ -1,5 +1,5 @@
 #import "IMWMessageTotalsView.h"
-#import "IMWCounterLabel.h"
+#import "Core/IMWCounterLabel.h"
 
 @implementation IMWMessageTotalsView {
     IMWCounterLabel *_totalCounter;
@@ -7,7 +7,7 @@
     IMWCounterLabel *_receivedCounter;
 }
 
--(instancetype)initWithMessageStats:(IMWMessageStats)stats year:(NSInteger)year inProgress:(BOOL)inProgress {
+- (instancetype)initWithMessageStats:(IMWMessageStats)stats year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -15,7 +15,7 @@
 
     _totalCounter = [[IMWCounterLabel alloc] initWithUpperBound:stats.total];
     _totalCounter.font = [UIFont monospacedDigitSystemFontOfSize:64 weight:UIFontWeightHeavy];
-    _totalCounter.textColor = UIColor.labelColor;
+    _totalCounter.textColor = [UIColor labelColor];
     _totalCounter.textAlignment = NSTextAlignmentCenter;
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
@@ -52,21 +52,21 @@
     return self;
 }
 
--(IMWCounterLabel *)_statCounterWithUpperBound:(NSUInteger)upperBound {
+- (IMWCounterLabel *)_statCounterWithUpperBound:(NSUInteger)upperBound {
     IMWCounterLabel *counter = [[IMWCounterLabel alloc] initWithUpperBound:upperBound];
     counter.font = [UIFont monospacedDigitSystemFontOfSize:24 weight:UIFontWeightBold];
-    counter.textColor = UIColor.labelColor;
+    counter.textColor = [UIColor labelColor];
     counter.textAlignment = NSTextAlignmentCenter;
     counter.adjustsFontSizeToFitWidth = YES;
     counter.minimumScaleFactor = 0.6;
     return counter;
 }
 
--(UIView *)_panelWithTitle:(NSString *)title counter:(IMWCounterLabel *)counter {
+- (UIView *)_panelWithTitle:(NSString *)title counter:(IMWCounterLabel *)counter {
     UILabel *label = [UILabel new];
     label.text = title;
     label.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
-    label.textColor = UIColor.secondaryLabelColor;
+    label.textColor = [UIColor secondaryLabelColor];
     label.textAlignment = NSTextAlignmentCenter;
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[label, counter]];
@@ -76,7 +76,7 @@
     stack.translatesAutoresizingMaskIntoConstraints = NO;
 
     UIView *panel = [UIView new];
-    panel.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    panel.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     panel.layer.cornerRadius = 18;
     panel.layer.cornerCurve = kCACornerCurveContinuous;
     [panel addSubview:stack];
@@ -90,15 +90,16 @@
     return panel;
 }
 
--(void)prepareForDisplay {
+- (void)prepareForDisplay {
     for (IMWCounterLabel *counter in @[_totalCounter, _sentCounter, _receivedCounter]) {
         [counter reset];
     }
 }
 
--(void)playAnimations {
+- (void)playAnimations {
     for (IMWCounterLabel *counter in @[_totalCounter, _sentCounter, _receivedCounter]) {
         [counter startCounting];
     }
 }
+
 @end

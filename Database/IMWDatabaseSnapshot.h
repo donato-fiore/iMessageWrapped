@@ -9,10 +9,10 @@
 @property (nonatomic, copy, readonly) NSArray<IMWEmojiCount *> *topEmoji;
 @property (nonatomic, readonly) NSUInteger totalEmojiSent;
 @property (nonatomic, strong, readonly) IMWContactStreak *longestContactStreak;
-+(NSInteger)currentYear;
-+(NSArray<NSNumber *> *)availableYearsWithError:(NSError **)error;
-+(BOOL)isWithinFirstWeekOfJanuary;
-+(instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error;
++ (NSInteger)currentYear;
++ (NSArray<NSNumber *> *)availableYearsWithError:(NSError **)error;
++ (BOOL)isWithinFirstWeekOfJanuary;
++ (instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error;
 // if the snapshot's year is the current year
--(BOOL)isInProgress;
+- (BOOL)isInProgress;
 @end

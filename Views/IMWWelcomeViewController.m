@@ -1,6 +1,6 @@
 #import "IMWWelcomeViewController.h"
 #import "IMWStoryViewController.h"
-#import "IMWPullDownDismissController.h"
+#import "Core/IMWPullDownDismissController.h"
 #import "../Database/IMWDatabaseSnapshot.h"
 
 @interface IMWWelcomeViewController () <IMWPullDownDismissControllerDelegate>
@@ -20,13 +20,13 @@
     BOOL _hasAnimated;
 }
 
--(void)viewDidLoad {
+- (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    self.view.backgroundColor = [UIColor systemBackgroundColor];
 
     _introContainer = [[UIView alloc] initWithFrame:self.view.bounds];
     _introContainer.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _introContainer.backgroundColor = UIColor.systemBackgroundColor;
+    _introContainer.backgroundColor = [UIColor systemBackgroundColor];
     [self.view addSubview:_introContainer];
 
     _availableYears = [self _selectableYears];
@@ -42,13 +42,13 @@
     _kickerLabel = [UILabel new];
     _kickerLabel.text = @"iMessage Wrapped";
     _kickerLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
-    _kickerLabel.textColor = UIColor.secondaryLabelColor;
+    _kickerLabel.textColor = [UIColor secondaryLabelColor];
     _kickerLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [_introContainer addSubview:_kickerLabel];
 
     _yearButton = [UIButton buttonWithType:UIButtonTypeSystem];
     _yearButton.translatesAutoresizingMaskIntoConstraints = NO;
-    _yearButton.tintColor = UIColor.systemBlueColor;
+    _yearButton.tintColor = [UIColor systemBlueColor];
     _yearButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentRight;
     _yearButton.accessibilityLabel = @"Year";
     _yearButton.accessibilityHint = @"Opens a menu to choose a year";
@@ -56,7 +56,7 @@
     [_introContainer addSubview:_yearButton];
 
     _rule = [UIView new];
-    _rule.backgroundColor = UIColor.separatorColor;
+    _rule.backgroundColor = [UIColor separatorColor];
     _rule.translatesAutoresizingMaskIntoConstraints = NO;
     [_introContainer addSubview:_rule];
 
@@ -68,7 +68,7 @@
     _subtitleLabel = [UILabel new];
     _subtitleLabel.text = [self _subtitleForSnapshot:snapshot];
     _subtitleLabel.font = [UIFont systemFontOfSize:17];
-    _subtitleLabel.textColor = UIColor.secondaryLabelColor;
+    _subtitleLabel.textColor = [UIColor secondaryLabelColor];
     _subtitleLabel.numberOfLines = 0;
     _subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -81,8 +81,8 @@
 
     _startButton = [UIButton buttonWithType:UIButtonTypeSystem];
     _startButton.translatesAutoresizingMaskIntoConstraints = NO;
-    _startButton.backgroundColor = UIColor.labelColor;
-    _startButton.tintColor = UIColor.systemBackgroundColor;
+    _startButton.backgroundColor = [UIColor labelColor];
+    _startButton.tintColor = [UIColor systemBackgroundColor];
     _startButton.layer.cornerRadius = 28;
     _startButton.layer.cornerCurve = kCACornerCurveContinuous;
     _startButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
@@ -127,7 +127,7 @@
     _introDismissController.delegate = self;
 }
 
--(void)_prepareEntranceAnimation {
+- (void)_prepareEntranceAnimation {
     for (UIView *view in @[_kickerLabel, _yearButton, _rule]) {
         view.alpha = 0;
     }
@@ -137,7 +137,7 @@
     }
 }
 
--(void)viewWillAppear:(BOOL)animated {
+- (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     if (_hasAnimated) return;
     _hasAnimated = YES;
@@ -157,19 +157,19 @@
     }];
 }
 
--(void)_buttonTouchDown:(UIButton *)sender {
+- (void)_buttonTouchDown:(UIButton *)sender {
     [UIView animateWithDuration:0.15 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformMakeScale(0.98, 0.98);
     } completion:nil];
 }
 
--(void)_buttonTouchUp:(UIButton *)sender {
+- (void)_buttonTouchUp:(UIButton *)sender {
     [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformIdentity;
     } completion:nil];
 }
 
--(NSArray<NSNumber *> *)_selectableYears {
+- (NSArray<NSNumber *> *)_selectableYears {
     NSError *error = nil;
     NSArray<NSNumber *> *years = [IMWDatabaseSnapshot availableYearsWithError:&error];
     if (error) NSLog(@"[iMessageWrapped] Failed to load available years: %@", error);
@@ -185,23 +185,22 @@
     return [selectable copy];
 }
 
--(NSAttributedString *)_titleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
+- (NSAttributedString *)_titleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
     NSString *yearText = (snapshot && !snapshot.isInProgress) ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"year";
     NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
     paragraph.lineHeightMultiple = 0.9;
     return [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"Your %@,\nwrapped.", yearText] attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:56 weight:UIFontWeightBlack],
-        NSForegroundColorAttributeName: UIColor.labelColor,
-        NSParagraphStyleAttributeName: paragraph
+        NSFontAttributeName: [UIFont systemFontOfSize:52 weight:UIFontWeightBold],
+        NSForegroundColorAttributeName: [UIColor labelColor]
     }];
 }
 
--(NSString *)_subtitleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
+- (NSString *)_subtitleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
     if (!snapshot) return @"No message data available.";
     return snapshot.isInProgress ? @"A look back at your year so far." : @"A look back at your messages, emoji, and people.";
 }
 
--(UIMenu *)_yearMenu {
+- (UIMenu *)_yearMenu {
     if (_availableYears.count == 0) return nil;
 
     NSInteger selectedYear = self.snapshot.year;
@@ -218,18 +217,18 @@
     return [UIMenu menuWithTitle:@"" children:actions];
 }
 
--(NSAttributedString *)_yearButtonTitleForYear:(NSInteger)year {
+- (NSAttributedString *)_yearButtonTitleForYear:(NSInteger)year {
     UIFont *font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
     NSDictionary<NSAttributedStringKey, id> *attributes = @{
         NSFontAttributeName: font,
-        NSForegroundColorAttributeName: UIColor.systemBlueColor
+        NSForegroundColorAttributeName: [UIColor systemBlueColor]
     };
     NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%ld", (long)year] attributes:attributes];
     if (_availableYears.count == 0) return title;
 
     UIImage *chevron = [UIImage systemImageNamed:@"chevron.up.chevron.down" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:8 weight:UIImageSymbolWeightSemibold]];
     if (!chevron) return title;
-    chevron = [chevron imageWithTintColor:UIColor.systemBlueColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+    chevron = [chevron imageWithTintColor:[UIColor systemBlueColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
     NSTextAttachment *attachment = [[NSTextAttachment alloc] init];
     attachment.image = chevron;
     attachment.bounds = CGRectMake(0, (font.capHeight - chevron.size.height) / 2, chevron.size.width, chevron.size.height);
@@ -238,7 +237,7 @@
     return title;
 }
 
--(void)_updateYearButton {
+- (void)_updateYearButton {
     IMWDatabaseSnapshot *snapshot = self.snapshot;
     NSString *title = snapshot ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"";
     [_yearButton setAttributedTitle:snapshot ? [self _yearButtonTitleForYear:snapshot.year] : nil forState:UIControlStateNormal];
@@ -247,7 +246,7 @@
     _yearButton.showsMenuAsPrimaryAction = _availableYears.count > 0;
 }
 
--(void)_selectYear:(NSInteger)year {
+- (void)_selectYear:(NSInteger)year {
     if (self.snapshot.year == year) return;
 
     NSError *error = nil;
@@ -266,11 +265,11 @@
 
 #pragma mark - Pull-down dismissal
 
--(void)pullDownDismissControllerDidDismiss {
+- (void)pullDownDismissControllerDidDismiss {
     [self dismissViewControllerAnimated:NO completion:nil];
 }
 
--(void)_startButtonTapped:(UIButton *)sender {
+- (void)_startButtonTapped:(UIButton *)sender {
     IMWDatabaseSnapshot *snapshot = self.snapshot;
     if (_story || _introDismissController.isInteracting || !snapshot) return;
 
@@ -306,8 +305,9 @@
         self->_introContainer.alpha = 0;
     } completion:^(BOOL finished) {
         self->_introContainer.hidden = YES;
-        self.view.backgroundColor = UIColor.clearColor;
+        self.view.backgroundColor = [UIColor clearColor];
         storyView.userInteractionEnabled = YES;
     }];
 }
+
 @end

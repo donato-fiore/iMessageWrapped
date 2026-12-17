@@ -9,5 +9,5 @@
 @property (nonatomic, copy) void (^dismissHandler)(BOOL animated);
 // Starts the first page's reveal. Called automatically from -viewDidAppear,
 // and also by the welcome screen when the story is added as a child.
--(void)beginPresentation;
+- (void)beginPresentation;
 @end

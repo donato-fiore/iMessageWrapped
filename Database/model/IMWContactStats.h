@@ -7,5 +7,5 @@
 @property (nonatomic, copy, readonly) NSString *displayName;
 @property (nonatomic, strong, readonly) UIImage *contactImage;
 @property (nonatomic, readonly) IMWMessageStats messageStats;
--(instancetype)initWithIdentifier:(NSString *)identifier stats:(IMWMessageStats)stats;
+- (instancetype)initWithIdentifier:(NSString *)identifier stats:(IMWMessageStats)stats;
 @end

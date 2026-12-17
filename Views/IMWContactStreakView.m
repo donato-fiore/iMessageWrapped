@@ -8,11 +8,11 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     UIImageView *_flame;
 }
 
--(UIColor *)accentColor {
-    return UIColor.systemRedColor;
+- (UIColor *)accentColor {
+    return [UIColor systemRedColor];
 }
 
--(instancetype)initWithStreak:(IMWContactStreak *)streak year:(NSInteger)year inProgress:(BOOL)inProgress {
+- (instancetype)initWithStreak:(IMWContactStreak *)streak year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -21,7 +21,7 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     _avatar = [UIView new];
 
     UIImageView *photo = [[UIImageView alloc] initWithImage:streak.contactImage];
-    photo.backgroundColor = streak.contactImage ? UIColor.systemYellowColor : UIColor.tertiarySystemGroupedBackgroundColor;
+    photo.backgroundColor = streak.contactImage ? [UIColor systemYellowColor] : [UIColor tertiarySystemGroupedBackgroundColor];
     photo.contentMode = UIViewContentModeScaleAspectFill;
     photo.layer.cornerRadius = kIMWStreakAvatarSize / 2;
     photo.clipsToBounds = YES;
@@ -31,7 +31,7 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     if (!streak.contactImage) {
         NSString *symbol = streak ? @"person.fill" : @"flame";
         UIImageView *placeholder = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol]];
-        placeholder.tintColor = UIColor.secondaryLabelColor;
+        placeholder.tintColor = [UIColor secondaryLabelColor];
         placeholder.translatesAutoresizingMaskIntoConstraints = NO;
         [photo addSubview:placeholder];
         [NSLayoutConstraint activateConstraints:@[
@@ -42,8 +42,8 @@ static CGFloat const kIMWStreakAvatarSize = 110;
 
     UIImageSymbolConfiguration *flameConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:24 weight:UIImageSymbolWeightSemibold];
     _flame = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"flame.fill" withConfiguration:flameConfiguration]];
-    _flame.tintColor = UIColor.systemOrangeColor;
-    _flame.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    _flame.tintColor = [UIColor systemOrangeColor];
+    _flame.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     _flame.contentMode = UIViewContentModeCenter;
     _flame.layer.cornerRadius = 20;
     _flame.translatesAutoresizingMaskIntoConstraints = NO;
@@ -52,12 +52,12 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     UILabel *headline = [UILabel new];
     headline.textAlignment = NSTextAlignmentCenter;
     headline.numberOfLines = 0;
-    headline.textColor = UIColor.labelColor;
+    headline.textColor = [UIColor labelColor];
 
     UILabel *dates = [UILabel new];
     dates.textAlignment = NSTextAlignmentCenter;
     dates.numberOfLines = 0;
-    dates.textColor = UIColor.secondaryLabelColor;
+    dates.textColor = [UIColor secondaryLabelColor];
     dates.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
 
     if (streak) {
@@ -66,13 +66,13 @@ static CGFloat const kIMWStreakAvatarSize = 110;
 
         NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:dayCount attributes:@{
             NSFontAttributeName: [UIFont boldSystemFontOfSize:24],
-            NSForegroundColorAttributeName: UIColor.labelColor
+            NSForegroundColorAttributeName: [UIColor labelColor]
         }];
 
         NSString *withName = [NSString stringWithFormat:@" with %@", streak.contactName];
         NSAttributedString *nameText = [[NSAttributedString alloc] initWithString:withName attributes:@{
             NSFontAttributeName: [UIFont systemFontOfSize:22],
-            NSForegroundColorAttributeName: UIColor.labelColor
+            NSForegroundColorAttributeName: [UIColor labelColor]
         }];
 
         [text appendAttributedString:nameText];
@@ -126,12 +126,12 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     return self;
 }
 
--(void)prepareForDisplay {
+- (void)prepareForDisplay {
     _avatar.transform = CGAffineTransformMakeScale(0.8, 0.8);
     [_flame.layer removeAnimationForKey:@"pulse"];
 }
 
--(void)playAnimations {
+- (void)playAnimations {
     [UIView animateWithDuration:0.6 delay:0 usingSpringWithDamping:0.55 initialSpringVelocity:0.9 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
         self->_avatar.transform = CGAffineTransformIdentity;
     } completion:nil];
@@ -146,8 +146,9 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     [_flame.layer addAnimation:pulse forKey:@"pulse"];
 }
 
--(void)willMoveToWindow:(UIWindow *)window {
+- (void)willMoveToWindow:(UIWindow *)window {
     [super willMoveToWindow:window];
     if (!window) [_flame.layer removeAnimationForKey:@"pulse"];
 }
+
 @end

@@ -1,13 +1,13 @@
 #import "IMWDatabaseSnapshot.h"
 
 @implementation IMWDatabaseSnapshot
-+(NSInteger)currentYear {
++ (NSInteger)currentYear {
     NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
     calendar.timeZone = NSTimeZone.localTimeZone;
     return [calendar component:NSCalendarUnitYear fromDate:[NSDate date]];
 }
 
-+(NSArray<NSNumber *> *)availableYearsWithError:(NSError **)error {
++ (NSArray<NSNumber *> *)availableYearsWithError:(NSError **)error {
     NSError *local = nil;
     IMWMessageDatabase *db = [[IMWMessageDatabase alloc] initWithError:&local];
     if (!db) {
@@ -17,18 +17,18 @@
     return [db getAvailableYearsWithError:error];
 }
 
-+(BOOL)isWithinFirstWeekOfJanuary {
++ (BOOL)isWithinFirstWeekOfJanuary {
     NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
     calendar.timeZone = NSTimeZone.localTimeZone;
     NSDateComponents *components = [calendar components:NSCalendarUnitMonth | NSCalendarUnitDay fromDate:[NSDate date]];
     return components.month == 1 && components.day <= 7;
 }
 
--(BOOL)isInProgress {
+- (BOOL)isInProgress {
     return self.year == [[self class] currentYear];
 }
 
-+(instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
++ (instancetype)snapshotForYear:(NSInteger)year error:(NSError **)error {
     NSError *local = nil;
 
     IMWMessageDatabase *db = [[IMWMessageDatabase alloc] initWithError:&local];
@@ -70,4 +70,5 @@
     snapshot->_longestContactStreak = streak;
     return snapshot;
 }
+
 @end

@@ -17,7 +17,7 @@ static BOOL IMWIsSquareEmoji(NSString *emoji) {
 }
 
 @interface NSString (EMFEmojiExtras)
--(BOOL)_containsEmoji;
+- (BOOL)_containsEmoji;
 @end
 
 static NSError *IMWError(NSInteger code, NSString *description) {
@@ -31,11 +31,11 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 }
 
 @interface IMWEmojiCount ()
--(instancetype)initWithEmoji:(NSString *)emoji count:(NSUInteger)count;
+- (instancetype)initWithEmoji:(NSString *)emoji count:(NSUInteger)count;
 @end
 
 @implementation IMWEmojiCount
--(instancetype)initWithEmoji:(NSString *)emoji count:(NSUInteger)count {
+- (instancetype)initWithEmoji:(NSString *)emoji count:(NSUInteger)count {
     self = [super init];
     if (self) {
         _emoji = [emoji copy];
@@ -43,6 +43,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     }
     return self;
 }
+
 @end
 
 @interface IMWContactStreak ()
@@ -62,7 +63,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     NSString *_messageSourceWithAttributedBody;
 }
 
--(instancetype)initWithError:(NSError **)error {
+- (instancetype)initWithError:(NSError **)error {
     self = [super init];
 
     if (self) {
@@ -91,11 +92,11 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return self;
 }
 
--(void)dealloc {
+- (void)dealloc {
     if (_db) sqlite3_close(_db);
 }
 
--(IMWMessageStats)getMessageStatsForYear:(NSInteger)year error:(NSError **)error {
+- (IMWMessageStats)getMessageStatsForYear:(NSInteger)year error:(NSError **)error {
     NSArray<NSNumber *> *bounds = [self _boundsForYear:year error:error];
     if (!bounds) {
         if (error) *error = IMWError(1004, @"Invalid year bounds.");
@@ -121,7 +122,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return stats;
 }
 
--(NSArray<NSValue *> *)getMonthlyMessageStatsForYear:(NSInteger)year error:(NSError **)error {
+- (NSArray<NSValue *> *)getMonthlyMessageStatsForYear:(NSInteger)year error:(NSError **)error {
     NSArray<NSNumber *> *yearBounds = [self _boundsForYear:year error:error];
     if (!yearBounds) return nil;
 
@@ -155,7 +156,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return success ? [results copy] : nil;
 }
 
--(NSArray<IMWContactStats *> *)getTopContactsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error {
+- (NSArray<IMWContactStats *> *)getTopContactsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error {
     NSArray<NSNumber *> *bounds = [self _boundsForYear:year error:error];
     if (!bounds) {
         if (error) *error = IMWError(1004, @"Invalid year bounds.");
@@ -192,7 +193,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return [results copy];
 }
 
--(IMWContactStreak *)getLongestContactStreakForYear:(NSInteger)year error:(NSError **)error {
+- (IMWContactStreak *)getLongestContactStreakForYear:(NSInteger)year error:(NSError **)error {
     NSArray<NSNumber *> *bounds = [self _boundsForYear:year error:error];
     if (!bounds) return nil;
 
@@ -271,7 +272,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return best;
 }
 
--(NSNumber *)getLongestDailyStreakForContact:(NSString *)contactIdentifier error:(NSError **)error {
+- (NSNumber *)getLongestDailyStreakForContact:(NSString *)contactIdentifier error:(NSError **)error {
     if (contactIdentifier.length == 0) {
         if (error) *error = IMWError(1008, @"Expected a contact identifier.");
         return nil;
@@ -299,7 +300,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return success ? @(longest) : nil;
 }
 
--(NSString *)_messageSourceForColumns:(NSSet<NSString *> *)columns includeAttributedBody:(BOOL)includeAttributedBody {
+- (NSString *)_messageSourceForColumns:(NSSet<NSString *> *)columns includeAttributedBody:(BOOL)includeAttributedBody {
     NSMutableString *source = [NSMutableString stringWithString:@"SELECT rowid AS message_id, is_from_me, handle_id, text"];
     if (includeAttributedBody) [source appendString:@", attributedBody"];
     [source appendString:
@@ -314,7 +315,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return source;
 }
 
--(NSString *)_contactInteractionsCTE {
+- (NSString *)_contactInteractionsCTE {
     return [NSString stringWithFormat:
         @"WITH messages AS (%@), interactions AS ("
          "SELECT DISTINCT m.message_id, m.seconds, m.is_from_me, c.chat_identifier AS contact "
@@ -323,11 +324,11 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
          _messageSource];
 }
 
--(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error {
+- (NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit error:(NSError **)error {
     return [self getTopEmojiCountsForYear:year limit:limit total:NULL error:error];
 }
 
--(NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit total:(NSUInteger *)total error:(NSError **)error {
+- (NSArray<IMWEmojiCount *> *)getTopEmojiCountsForYear:(NSInteger)year limit:(NSUInteger)limit total:(NSUInteger *)total error:(NSError **)error {
     NSArray<NSNumber *> *bounds = [self _boundsForYear:year error:error];
     if (!bounds) {
         return nil;
@@ -387,7 +388,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return [topCounts copy];
 }
 
--(NSArray<NSNumber *> *)getAvailableYearsWithError:(NSError **)error {
+- (NSArray<NSNumber *> *)getAvailableYearsWithError:(NSError **)error {
     NSString *query = [NSString stringWithFormat:
         @"SELECT DISTINCT CAST(strftime('%%Y', seconds + 978307200, 'unixepoch', 'localtime') AS INTEGER) AS year "
          "FROM (%@) ORDER BY year DESC",
@@ -401,7 +402,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return success ? [years copy] : nil;
 }
 
--(NSArray<NSNumber *> *)_boundsForYear:(NSInteger)year error:(NSError **)error {
+- (NSArray<NSNumber *> *)_boundsForYear:(NSInteger)year error:(NSError **)error {
     if (year < 2001 || year > 9999) {
         if (error) *error = IMWError(1003, @"Year must be between 2001 and 9999.");
         return nil;
@@ -424,7 +425,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     return @[@(lowerBound), @(upperBound)];
 }
 
--(BOOL)_executeQuery:(NSString *)query bindings:(NSArray *)bindings rowHandler:(BOOL (^)(sqlite3_stmt *stmt))rowHandler error:(NSError **)error {
+- (BOOL)_executeQuery:(NSString *)query bindings:(NSArray *)bindings rowHandler:(BOOL (^)(sqlite3_stmt *stmt))rowHandler error:(NSError **)error {
     @synchronized (self) {
         sqlite3_stmt *stmt = NULL;
         BOOL stopped = NO;
@@ -460,4 +461,5 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
         return !stopped && status == SQLITE_DONE;
     }
 }
+
 @end

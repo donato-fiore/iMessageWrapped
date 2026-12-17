@@ -1,16 +1,16 @@
 #import "IMWMonthlyActivityView.h"
-#import "IMWBarChartView.h"
+#import "Core/IMWBarChartView.h"
 #import "../Database/model/Structs.h"
 
 @implementation IMWMonthlyActivityView {
     IMWBarChartView *_chart;
 }
 
--(UIColor *)accentColor {
-    return UIColor.systemPurpleColor;
+- (UIColor *)accentColor {
+    return [UIColor systemPurpleColor];
 }
 
--(instancetype)initWithMonthlyStats:(NSArray<NSValue *> *)monthlyStats year:(NSInteger)year inProgress:(BOOL)inProgress {
+- (instancetype)initWithMonthlyStats:(NSArray<NSValue *> *)monthlyStats year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -80,7 +80,7 @@
     return self;
 }
 
--(NSArray<NSString *> *)_monthLabelsFromFormatter:(NSDateFormatter *)formatter count:(NSUInteger)count {
+- (NSArray<NSString *> *)_monthLabelsFromFormatter:(NSDateFormatter *)formatter count:(NSUInteger)count {
     NSArray<NSString *> *labels = formatter.veryShortMonthSymbols;
     if (labels.count < count) labels = formatter.shortMonthSymbols;
     if (labels.count < count) return @[];
@@ -88,11 +88,12 @@
     return [labels subarrayWithRange:NSMakeRange(0, count)];
 }
 
--(void)prepareForDisplay {
+- (void)prepareForDisplay {
     [_chart prepareForDisplay];
 }
 
--(void)playAnimations {
+- (void)playAnimations {
     [_chart startAnimating];
 }
+
 @end

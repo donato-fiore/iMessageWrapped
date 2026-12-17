@@ -1,5 +1,5 @@
 #import "IMWTopEmojiView.h"
-#import "IMWCounterLabel.h"
+#import "Core/IMWCounterLabel.h"
 #import "../Database/IMWMessageDatabase.h"
 
 static NSUInteger const kIMWFavoriteLimit = 5;
@@ -10,11 +10,11 @@ static CGFloat const kIMWEmojiTileSize = 56;
     NSMutableArray<UIView *> *_tiles;
 }
 
--(UIColor *)accentColor {
-    return UIColor.systemOrangeColor;
+- (UIColor *)accentColor {
+    return [UIColor systemOrangeColor];
 }
 
--(instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites year:(NSInteger)year inProgress:(BOOL)inProgress {
+- (instancetype)initWithTotal:(NSUInteger)total favorites:(NSArray<IMWEmojiCount *> *)favorites year:(NSInteger)year inProgress:(BOOL)inProgress {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
@@ -24,7 +24,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
 
     _totalCounter = [[IMWCounterLabel alloc] initWithUpperBound:total];
     _totalCounter.font = [UIFont monospacedDigitSystemFontOfSize:56 weight:UIFontWeightHeavy];
-    _totalCounter.textColor = UIColor.labelColor;
+    _totalCounter.textColor = [UIColor labelColor];
     _totalCounter.textAlignment = NSTextAlignmentCenter;
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
@@ -106,12 +106,12 @@ static CGFloat const kIMWEmojiTileSize = 56;
     return self;
 }
 
--(UIView *)_tileForEntry:(IMWEmojiCount *)entry {
+- (UIView *)_tileForEntry:(IMWEmojiCount *)entry {
     UILabel *emoji = [UILabel new];
     emoji.text = entry.emoji;
     emoji.font = [UIFont systemFontOfSize:34];
     emoji.textAlignment = NSTextAlignmentCenter;
-    emoji.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    emoji.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     emoji.layer.cornerRadius = 18;
     emoji.layer.cornerCurve = kCACornerCurveContinuous;
     emoji.clipsToBounds = YES;
@@ -120,7 +120,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
     UILabel *count = [UILabel new];
     count.text = [NSNumberFormatter localizedStringFromNumber:@(entry.count) numberStyle:NSNumberFormatterDecimalStyle];
     count.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium];
-    count.textColor = UIColor.secondaryLabelColor;
+    count.textColor = [UIColor secondaryLabelColor];
     count.textAlignment = NSTextAlignmentCenter;
     count.adjustsFontSizeToFitWidth = YES;
     count.minimumScaleFactor = 0.7;
@@ -148,14 +148,14 @@ static CGFloat const kIMWEmojiTileSize = 56;
     return tile;
 }
 
--(void)prepareForDisplay {
+- (void)prepareForDisplay {
     [_totalCounter reset];
     for (UIView *tile in _tiles) {
         tile.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.7, 0.7), CGAffineTransformMakeRotation(-0.12));
     }
 }
 
--(void)playAnimations {
+- (void)playAnimations {
     [_totalCounter startCounting];
 
     UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction;
@@ -165,4 +165,5 @@ static CGFloat const kIMWEmojiTileSize = 56;
         } completion:nil];
     }];
 }
+
 @end

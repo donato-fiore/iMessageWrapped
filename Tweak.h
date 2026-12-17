@@ -10,5 +10,5 @@
 @interface CKConversationListCollectionViewController (iMessageWrapped)
 @property (nonatomic, strong) UIBarButtonItem *imw_wrappedButtonItem;
 @property (nonatomic, strong) IMWDatabaseSnapshot *imw_databaseSnapshot;
--(void)_imw_databaseSnapshotForCurrentYear;
+- (void)_imw_databaseSnapshotForCurrentYear;
 @end

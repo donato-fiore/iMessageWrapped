@@ -34,7 +34,7 @@ static BOOL IMWReadTypedstreamInteger(const uint8_t *bytes, NSUInteger length, N
 }
 
 @implementation IMWAttributedBodyDecoder
-+(NSString *)textFromAttributedBody:(NSData *)data {
++ (NSString *)textFromAttributedBody:(NSData *)data {
     if (data.length < IMWStringMarkerLength) return nil;
 
     const uint8_t *bytes = data.bytes;
@@ -64,4 +64,5 @@ static BOOL IMWReadTypedstreamInteger(const uint8_t *bytes, NSUInteger length, N
 
     return nil;
 }
+
 @end

@@ -5,13 +5,13 @@
 %property (nonatomic, strong) UIBarButtonItem *imw_wrappedButtonItem;
 %property (nonatomic, strong) IMWDatabaseSnapshot *imw_databaseSnapshot;
 
--(void)viewDidLoad {
+- (void)viewDidLoad {
     %orig;
 
     [self _imw_databaseSnapshotForCurrentYear];
 }
 
--(void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
+- (void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
     %orig;
 
     if (![self imw_wrappedButtonItem]) {
@@ -29,7 +29,7 @@
 }
 
 %new
--(void)_imw_showWrappedViewController {
+- (void)_imw_showWrappedViewController {
     if (!self.imw_databaseSnapshot) return;
 
     IMWWelcomeViewController *welcome = [[IMWWelcomeViewController alloc] init];
@@ -41,7 +41,7 @@
 }
 
 %new
--(void)_imw_databaseSnapshotForCurrentYear {
+- (void)_imw_databaseSnapshotForCurrentYear {
     NSError *error = nil;
     NSInteger year = [IMWDatabaseSnapshot currentYear];
 
