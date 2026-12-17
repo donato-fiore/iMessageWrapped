@@ -60,8 +60,19 @@
         return nil;
     }
 
+    NSMutableArray<NSNumber *> *counts = [NSMutableArray arrayWithObject:@(stats.sent)];
+    for (NSInteger prior = year - 1; prior >= MAX(2001, year - 2); prior--) {
+        IMWMessageStats previous = [db getMessageStatsForYear:prior error:&local];
+        if (local) {
+            if (error) *error = local;
+            return nil;
+        }
+        [counts addObject:@(previous.sent)];
+    }
+
     IMWDatabaseSnapshot *snapshot = [self new];
     snapshot->_year = year;
+    snapshot->_yearlySentCounts = [counts copy];
     snapshot->_messageStats = stats;
     snapshot->_monthlyMessageStats = [months copy];
     snapshot->_topContacts = [contacts copy];

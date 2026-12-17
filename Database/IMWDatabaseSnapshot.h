@@ -4,6 +4,7 @@
 @interface IMWDatabaseSnapshot : NSObject
 @property (nonatomic, readonly) NSInteger year;
 @property (nonatomic, readonly) IMWMessageStats messageStats;
+@property (nonatomic, copy, readonly) NSArray<NSNumber *> *yearlySentCounts; // Selected year first, then up to two earlier years.
 @property (nonatomic, copy, readonly) NSArray<NSValue *> *monthlyMessageStats;
 @property (nonatomic, copy, readonly) NSArray<IMWContactStats *> *topContacts;
 @property (nonatomic, copy, readonly) NSArray<IMWEmojiCount *> *topEmoji;

@@ -8,6 +8,7 @@
 #import "IMWTopEmojiView.h"
 #import "IMWMonthlyActivityView.h"
 #import "IMWContactStreakView.h"
+#import "IMWYearComparisonView.h"
 #import "IMWSummaryView.h"
 #import "../Database/IMWDatabaseSnapshot.h"
 
@@ -192,6 +193,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
         [pages addObject:[[IMWContactStreakView alloc] initWithStreak:snapshot.longestContactStreak year:snapshot.year inProgress:snapshot.isInProgress]];
     }
 
+    [pages addObject:[[IMWYearComparisonView alloc] initWithSnapshot:snapshot]];
     [pages addObject:[[IMWSummaryView alloc] initWithSnapshot:snapshot]];
     return pages;
 }
