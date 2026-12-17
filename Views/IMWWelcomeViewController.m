@@ -1,3 +1,4 @@
+#import "Core/IMWMessageEffect.h"
 #import "IMWWelcomeViewController.h"
 #import "IMWStoryViewController.h"
 #import "Core/IMWPullDownDismissController.h"
@@ -8,6 +9,7 @@
 
 @implementation IMWWelcomeViewController {
     UIView *_introContainer;
+    IMWMessageEffect *_sparkles;
     UILabel *_kickerLabel;
     UIButton *_yearButton;
     UIView *_rule;
@@ -186,6 +188,19 @@
     }];
 }
 
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    if (!_story && !_sparkles) {
+        _sparkles = [IMWMessageEffect playSparklesBehindContentInView:_introContainer];
+    }
+}
+
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    [_sparkles stop];
+    _sparkles = nil;
+}
+
 - (void)_buttonTouchDown:(UIButton *)sender {
     [UIView animateWithDuration:0.15 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
         sender.transform = CGAffineTransformMakeScale(0.98, 0.98);
@@ -343,6 +358,8 @@
         storyView.alpha = 1;
         self->_introContainer.alpha = 0;
     } completion:^(BOOL finished) {
+        [self->_sparkles stop];
+        self->_sparkles = nil;
         self->_introContainer.hidden = YES;
         self.view.backgroundColor = [UIColor clearColor];
         storyView.userInteractionEnabled = YES;
