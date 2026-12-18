@@ -293,6 +293,8 @@
     IMWDatabaseSnapshot *snapshot = self.snapshot;
     if (_story || _introDismissController.isInteracting || !snapshot) return;
 
+    UISelectionFeedbackGenerator *feedbackGenerator = [UISelectionFeedbackGenerator new];
+    [feedbackGenerator selectionChanged];
     _introDismissController.enabled = NO;
     _introContainer.userInteractionEnabled = NO;
 

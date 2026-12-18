@@ -27,6 +27,10 @@ static CGFloat IMWClamp(CGFloat value, CGFloat lower, CGFloat upper) {
     return MAX(lower, MIN(upper, value));
 }
 
+static CGFloat IMWSwipeOffThreshold(CGFloat pageWidth) {
+    return MAX(120.0, MIN(220.0, pageWidth * 0.3));
+}
+
 static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UITraitCollection *traits) {
     UIColor *a = [from resolvedColorWithTraitCollection:traits];
     UIColor *b = [to resolvedColorWithTraitCollection:traits];
@@ -67,6 +71,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat _swipeOffOverdrag;
     BOOL _swipeOffDragging;
     BOOL _swipeOffSettling;
+    BOOL _swipeOffHapticTriggered;
     UIScrollView *_activeInnerScrollView;
     UISelectionFeedbackGenerator *_feedbackGenerator;
     NSArray<IMWPageView *> *_pages;
@@ -269,6 +274,21 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat page = _scrollView.contentOffset.x / _pageWidth;
     [_progressView setPage:page];
 
+    if (_hasAppeared) {
+        if (_swipeOffOverdrag > 0) {
+            if (!_swipeOffHapticTriggered && _swipeOffOverdrag >= IMWSwipeOffThreshold(_pageWidth)) {
+                _swipeOffHapticTriggered = YES;
+                [_feedbackGenerator selectionChanged];
+            }
+        } else {
+            NSInteger nearestPage = MAX(0, MIN((NSInteger)_pages.count - 1, (NSInteger)lround(page)));
+            if (nearestPage != _currentPage) {
+                _currentPage = nearestPage;
+                [_feedbackGenerator selectionChanged];
+            }
+        }
+    }
+
     CGFloat swipeOffProgress = IMWClamp(_swipeOffOverdrag / _pageWidth, 0, 1);
     _backdrop.alpha = 1 - swipeOffProgress;
     _progressView.alpha = 1 - swipeOffProgress;
@@ -320,13 +340,10 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     if (fabs(pagePosition - (CGFloat)page) > 0.02) return;
     page = MAX(0, MIN((NSInteger)_pages.count - 1, page));
 
-    BOOL pageChanged = page != _currentPage;
     _currentPage = page;
 
     [self _playPageIfNeeded:(NSUInteger)page];
     [self _preparePagesExcept:(NSUInteger)page];
-
-    if (pageChanged && _hasAppeared) [_feedbackGenerator selectionChanged];
 }
 
 - (void)_playPageIfNeeded:(NSUInteger)page {
@@ -415,6 +432,8 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
 - (void)_beginSwipeOffWithGesture:(UIPanGestureRecognizer *)gesture {
     _swipeOffDragging = YES;
+    _swipeOffHapticTriggered = NO;
+    [_feedbackGenerator prepare];
     _scrollView.scrollEnabled = NO;
     _scrollView.panGestureRecognizer.enabled = NO;
 
@@ -441,7 +460,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     if (!_swipeOffDragging) return;
     _swipeOffDragging = NO;
 
-    CGFloat threshold = MAX(120.0, MIN(220.0, _pageWidth * 0.3));
+    CGFloat threshold = IMWSwipeOffThreshold(_pageWidth);
     CGFloat minimumTravel = MAX(44.0, threshold * 0.35);
     CGFloat projected = _swipeOffOverdrag + (-velocityX) * kIMWSwipeOffVelocityProjection;
     BOOL committed = _swipeOffOverdrag > threshold || (projected > threshold && _swipeOffOverdrag > minimumTravel);
