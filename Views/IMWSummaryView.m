@@ -39,8 +39,10 @@ static NSString *IMWMessageCount(NSUInteger count) {
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, _total, caption, split]];
     stack.axis = UILayoutConstraintAxisVertical;
-    stack.spacing = 4;
+    stack.spacing = 10;
     [stack setCustomSpacing:10 afterView:eyebrow];
+    [stack setCustomSpacing:4 afterView:_total];
+    [stack setCustomSpacing:4 afterView:caption];
     [stack setCustomSpacing:24 afterView:split];
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     [self _addHighlights:snapshot toStack:stack];
