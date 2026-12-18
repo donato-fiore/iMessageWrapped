@@ -13,6 +13,7 @@
     UIView *_rule;
     UILabel *_titleLabel;
     UILabel *_subtitleLabel;
+    UIButton *_dismissButton;
     UIButton *_startButton;
     IMWPullDownDismissController *_introDismissController;
     IMWStoryViewController *_story;
@@ -93,6 +94,16 @@
     _startButton.enabled = snapshot != nil;
     [_introContainer addSubview:_startButton];
 
+    _dismissButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    _dismissButton.translatesAutoresizingMaskIntoConstraints = NO;
+    _dismissButton.tintColor = [UIColor secondaryLabelColor];
+    _dismissButton.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
+    [_dismissButton setTitle:@"Dismiss" forState:UIControlStateNormal];
+    [_dismissButton addTarget:self action:@selector(_dismissButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
+    [_dismissButton addTarget:self action:@selector(_buttonTouchDown:) forControlEvents:UIControlEventTouchDown];
+    [_dismissButton addTarget:self action:@selector(_buttonTouchUp:) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
+    [_introContainer addSubview:_dismissButton];
+
     UILayoutGuide *safe = _introContainer.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
         [_kickerLabel.topAnchor constraintEqualToAnchor:safe.topAnchor constant:24],
@@ -117,8 +128,13 @@
 
         [_startButton.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
         [_startButton.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32],
-        [_startButton.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-16],
-        [_startButton.heightAnchor constraintEqualToConstant:56]
+        [_startButton.bottomAnchor constraintEqualToAnchor:_dismissButton.topAnchor constant:-12],
+        [_startButton.heightAnchor constraintEqualToConstant:56],
+
+        [_dismissButton.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
+        [_dismissButton.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32],
+        [_dismissButton.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-16],
+        [_dismissButton.heightAnchor constraintEqualToConstant:44]
     ]];
 
     [self _prepareEntranceAnimation];
@@ -131,7 +147,7 @@
     for (UIView *view in @[_kickerLabel, _yearButton, _rule]) {
         view.alpha = 0;
     }
-    for (UIView *view in @[_titleLabel, _subtitleLabel, _startButton]) {
+    for (UIView *view in @[_titleLabel, _subtitleLabel, _startButton, _dismissButton]) {
         view.alpha = 0;
         view.transform = CGAffineTransformMakeTranslation(0, 14);
     }
@@ -148,7 +164,7 @@
         self->_rule.alpha = 1;
     } completion:nil];
 
-    NSArray<UIView *> *hero = @[_titleLabel, _subtitleLabel, _startButton];
+    NSArray<UIView *> *hero = @[_titleLabel, _subtitleLabel, _startButton, _dismissButton];
     [hero enumerateObjectsUsingBlock:^(UIView *view, NSUInteger index, BOOL *stop) {
         [UIView animateWithDuration:0.68 delay:0.15 + index * 0.05 options:UIViewAnimationOptionCurveEaseOut animations:^{
             view.alpha = 1;
@@ -267,6 +283,10 @@
 
 - (void)pullDownDismissControllerDidDismiss {
     [self dismissViewControllerAnimated:NO completion:nil];
+}
+
+- (void)_dismissButtonTapped:(UIButton *)sender {
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (void)_startButtonTapped:(UIButton *)sender {
