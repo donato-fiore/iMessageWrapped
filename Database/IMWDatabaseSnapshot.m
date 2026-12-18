@@ -45,7 +45,7 @@
         stats.total += month.total;
     }
 
-    if (months) contacts = [db getTopContactsForYear:year limit:12 error:&local];
+    if (months) contacts = [db getTopContactsForYear:year limit:16 error:&local];
     NSUInteger totalEmojiSent = 0;
     if (contacts) emoji = [db getTopEmojiCountsForYear:year limit:5 total:&totalEmojiSent error:&local];
 
