@@ -18,6 +18,8 @@
     IMWPullDownDismissController *_introDismissController;
     IMWStoryViewController *_story;
     NSArray<NSNumber *> *_availableYears;
+    NSLayoutConstraint *_heroLeadingConstraint;
+    NSLayoutConstraint *_heroTrailingConstraint;
     BOOL _hasAnimated;
 }
 
@@ -105,6 +107,8 @@
     [_introContainer addSubview:_dismissButton];
 
     UILayoutGuide *safe = _introContainer.safeAreaLayoutGuide;
+    _heroLeadingConstraint = [hero.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32];
+    _heroTrailingConstraint = [hero.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32];
     [NSLayoutConstraint activateConstraints:@[
         [_kickerLabel.topAnchor constraintEqualToAnchor:safe.topAnchor constant:24],
         [_kickerLabel.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
@@ -121,8 +125,8 @@
         [_rule.heightAnchor constraintEqualToConstant:1 / UIScreen.mainScreen.scale],
 
         [hero.centerYAnchor constraintEqualToAnchor:_introContainer.centerYAnchor constant:-20],
-        [hero.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:32],
-        [hero.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-32],
+        _heroLeadingConstraint,
+        _heroTrailingConstraint,
         [hero.topAnchor constraintGreaterThanOrEqualToAnchor:_rule.bottomAnchor constant:32],
         [hero.bottomAnchor constraintLessThanOrEqualToAnchor:_startButton.topAnchor constant:-24],
 
@@ -141,6 +145,15 @@
 
     _introDismissController = [[IMWPullDownDismissController alloc] initWithView:self.view sheet:_introContainer];
     _introDismissController.delegate = self;
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+
+    BOOL landscape = CGRectGetWidth(self.view.bounds) > CGRectGetHeight(self.view.bounds);
+    CGFloat inset = landscape ? 64 : 32;
+    _heroLeadingConstraint.constant = inset;
+    _heroTrailingConstraint.constant = -inset;
 }
 
 - (void)_prepareEntranceAnimation {
@@ -280,6 +293,10 @@
 }
 
 #pragma mark - Pull-down dismissal
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad ? UIInterfaceOrientationMaskAll : UIInterfaceOrientationMaskPortrait;
+}
 
 - (void)pullDownDismissControllerDidDismiss {
     [self dismissViewControllerAnimated:NO completion:nil];

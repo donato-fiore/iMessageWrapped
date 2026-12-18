@@ -630,6 +630,10 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     [self _dismissWithAnimation:YES];
 }
 
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad ? UIInterfaceOrientationMaskAll : UIInterfaceOrientationMaskPortrait;
+}
+
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
 
