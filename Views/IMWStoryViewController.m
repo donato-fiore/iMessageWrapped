@@ -21,6 +21,7 @@ static CGFloat const kIMWPageAlphaDrop = 0.45;
 static CGFloat const kIMWPageLift = 10;
 static CGFloat const kIMWContentParallax = 26;
 static CGFloat const kIMWPageAnimationThreshold = 0.85;
+static CGFloat const kIMWSwipeOffVelocityProjection = 0.2;
 
 static CGFloat IMWClamp(CGFloat value, CGFloat lower, CGFloat upper) {
     return MAX(lower, MIN(upper, value));
@@ -39,12 +40,18 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     return [UIColor colorWithRed:redA + (redB - redA) * progress green:greenA + (greenB - greenA) * progress blue:blueA + (blueB - blueA) * progress alpha:alphaA + (alphaB - alphaA) * progress];
 }
 
-@interface IMWStoryViewController () <UIScrollViewDelegate, IMWPullDownDismissControllerDelegate, IMWPullDownDismissControllerDragDelegate>
+@interface IMWStoryViewController () <UIScrollViewDelegate, UIGestureRecognizerDelegate, IMWPullDownDismissControllerDelegate, IMWPullDownDismissControllerDragDelegate>
 - (BOOL)_canBeginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
 - (void)_beginDismissDragWithGesture:(UIPanGestureRecognizer *)gesture;
 - (void)_dismissWithAnimation:(BOOL)animated;
 - (void)_restoreScrollViewsAfterDismissDrag;
 - (UIScrollView *)_innerScrollViewForGesture:(UIGestureRecognizer *)gesture;
+- (void)_handleSwipeOffPan:(UIPanGestureRecognizer *)gesture;
+- (void)_beginSwipeOffWithGesture:(UIPanGestureRecognizer *)gesture;
+- (void)_endSwipeOffWithVelocity:(CGFloat)velocityX;
+- (void)_commitSwipeOffWithVelocity:(CGFloat)velocityX;
+- (void)_cancelSwipeOff;
+- (void)_restoreScrollViewsAfterSwipeOff;
 @end
 
 @implementation IMWStoryViewController {
@@ -55,6 +62,11 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     IMWPageProgressView *_progressView;
     UIButton *_closeButton;
     IMWPullDownDismissController *_dismissController;
+    UIPanGestureRecognizer *_swipeOffGesture;
+    UIScrollView *_swipeOffInnerScrollView;
+    CGFloat _swipeOffOverdrag;
+    BOOL _swipeOffDragging;
+    BOOL _swipeOffSettling;
     UIScrollView *_activeInnerScrollView;
     UISelectionFeedbackGenerator *_feedbackGenerator;
     NSArray<IMWPageView *> *_pages;
@@ -153,6 +165,11 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _dismissController = [[IMWPullDownDismissController alloc] initWithView:self.view sheet:_sheetContainer];
     _dismissController.delegate = self;
     _dismissController.dragDelegate = self;
+
+    _swipeOffGesture = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(_handleSwipeOffPan:)];
+    _swipeOffGesture.delegate = self;
+    _swipeOffGesture.maximumNumberOfTouches = 1;
+    [self.view addGestureRecognizer:_swipeOffGesture];
 }
 
 - (NSArray<IMWPageView *> *)_buildPages {
@@ -252,16 +269,28 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat page = _scrollView.contentOffset.x / _pageWidth;
     [_progressView setPage:page];
 
+    CGFloat swipeOffProgress = IMWClamp(_swipeOffOverdrag / _pageWidth, 0, 1);
+    _backdrop.alpha = 1 - swipeOffProgress;
+    _progressView.alpha = 1 - swipeOffProgress;
+    _closeButton.alpha = 1 - swipeOffProgress;
+
     [_pages enumerateObjectsUsingBlock:^(IMWPageView *pageView, NSUInteger index, BOOL *stop) {
         CGFloat distance = IMWClamp(page - (CGFloat)index, -1, 1);
         CGFloat magnitude = fabs(distance);
+        CGFloat horizontalOffset = 0;
+        BOOL swipingOffLastPage = index == self->_pages.count - 1 && self->_swipeOffOverdrag > 0;
+        if (swipingOffLastPage) {
+            distance = swipeOffProgress;
+            magnitude = swipeOffProgress;
+            horizontalOffset = -self->_swipeOffOverdrag;
+        }
         CGFloat scale = 1 - kIMWPageScaleDrop * magnitude;
 
         CGAffineTransform transform = CGAffineTransformMakeScale(scale, scale);
-        transform = CGAffineTransformConcat(transform, CGAffineTransformMakeTranslation(0, magnitude * kIMWPageLift));
+        transform = CGAffineTransformConcat(transform, CGAffineTransformMakeTranslation(horizontalOffset, magnitude * kIMWPageLift));
 
         pageView.transform = transform;
-        pageView.alpha = 1 - kIMWPageAlphaDrop * magnitude;
+        pageView.alpha = swipingOffLastPage ? 1 : 1 - kIMWPageAlphaDrop * magnitude;
         pageView.contentView.transform = CGAffineTransformMakeTranslation(distance * kIMWContentParallax, 0);
 
         if (self->_hasAppeared && magnitude < kIMWPageAnimationThreshold) {
@@ -321,6 +350,152 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat offset = page * _pageWidth;
     if (fabs(_scrollView.contentOffset.x - offset) < 0.5) return;
     [_scrollView setContentOffset:CGPointMake(offset, 0) animated:YES];
+}
+
+#pragma mark - Horizontal swipe-off dismissal
+
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
+    if (gestureRecognizer != _swipeOffGesture) return YES;
+    if (_swipeOffDragging || _swipeOffSettling || _dismissController.isInteracting) return NO;
+    if (_pageWidth <= 0 || _pages.count == 0) return NO;
+
+    UIPanGestureRecognizer *pan = (UIPanGestureRecognizer *)gestureRecognizer;
+    CGPoint velocity = [pan velocityInView:self.view];
+    CGPoint translation = [pan translationInView:self.view];
+    CGFloat horizontal = fabs(velocity.x);
+    CGFloat vertical = fabs(velocity.y);
+    if (horizontal < 1.0 && vertical < 1.0) {
+        horizontal = fabs(translation.x);
+        vertical = fabs(translation.y);
+    }
+
+    BOOL leftward = horizontal >= 1.0 ? velocity.x < 0 : translation.x < 0;
+    if (!leftward || horizontal <= vertical * 1.15) return NO;
+
+    // Only take over once the pager is settled on the last page.
+    CGFloat position = _scrollView.contentOffset.x / _pageWidth;
+    CGFloat lastPage = (CGFloat)(_pages.count - 1);
+    if (fabs(position - lastPage) > 0.01) return NO;
+
+    return YES;
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
+    if (gestureRecognizer != _swipeOffGesture) return NO;
+    return [otherGestureRecognizer isKindOfClass:UIPanGestureRecognizer.class] && [otherGestureRecognizer.view isKindOfClass:UIScrollView.class];
+}
+
+- (void)_handleSwipeOffPan:(UIPanGestureRecognizer *)gesture {
+    switch (gesture.state) {
+        case UIGestureRecognizerStateBegan:
+            [self _beginSwipeOffWithGesture:gesture];
+            break;
+        case UIGestureRecognizerStateChanged: {
+            if (!_swipeOffDragging) return;
+            CGFloat overdrag = -[gesture translationInView:self.view].x;
+            _swipeOffOverdrag = IMWClamp(overdrag, 0, _pageWidth);
+            [self _updateScrollEffects];
+            break;
+        }
+        case UIGestureRecognizerStateEnded:
+            if (_swipeOffDragging) {
+                [self _endSwipeOffWithVelocity:[gesture velocityInView:self.view].x];
+            }
+            break;
+        case UIGestureRecognizerStateCancelled:
+        case UIGestureRecognizerStateFailed:
+            if (_swipeOffDragging) {
+                [self _cancelSwipeOff];
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+- (void)_beginSwipeOffWithGesture:(UIPanGestureRecognizer *)gesture {
+    _swipeOffDragging = YES;
+    _scrollView.scrollEnabled = NO;
+    _scrollView.panGestureRecognizer.enabled = NO;
+
+    // Pin the pager exactly to its last page so the card only follows the
+    // horizontal overdrag from here on.
+    if (_pageWidth > 0 && _pages.count > 0) {
+        CGFloat lastOffset = (_pages.count - 1) * _pageWidth;
+        if (fabs(_scrollView.contentOffset.x - lastOffset) > 0.01) {
+            _scrollView.contentOffset = CGPointMake(lastOffset, 0);
+        }
+    }
+
+    _swipeOffInnerScrollView = [self _innerScrollViewForGesture:gesture];
+    if (_swipeOffInnerScrollView) {
+        _swipeOffInnerScrollView.scrollEnabled = NO;
+        _swipeOffInnerScrollView.panGestureRecognizer.enabled = NO;
+    }
+
+    _swipeOffOverdrag = IMWClamp(-[gesture translationInView:self.view].x, 0, _pageWidth);
+    [self _updateScrollEffects];
+}
+
+- (void)_endSwipeOffWithVelocity:(CGFloat)velocityX {
+    if (!_swipeOffDragging) return;
+    _swipeOffDragging = NO;
+
+    CGFloat threshold = MAX(120.0, MIN(220.0, _pageWidth * 0.3));
+    CGFloat minimumTravel = MAX(44.0, threshold * 0.35);
+    CGFloat projected = _swipeOffOverdrag + (-velocityX) * kIMWSwipeOffVelocityProjection;
+    BOOL committed = _swipeOffOverdrag > threshold || (projected > threshold && _swipeOffOverdrag > minimumTravel);
+
+    if (committed) {
+        [self _commitSwipeOffWithVelocity:velocityX];
+    } else {
+        [self _cancelSwipeOff];
+    }
+}
+
+- (void)_commitSwipeOffWithVelocity:(CGFloat)velocityX {
+    _swipeOffSettling = YES;
+    _swipeOffGesture.enabled = NO;
+    _sheetContainer.userInteractionEnabled = NO;
+
+    CGFloat target = _pageWidth;
+    CGFloat remaining = MAX(1.0, target - _swipeOffOverdrag);
+    CGFloat speed = MAX(0.0, -velocityX);
+    CGFloat duration = MIN(0.30, MAX(0.18, remaining / MAX(800.0, speed)));
+
+    [UIView animateWithDuration:duration delay:0 options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
+        self->_swipeOffOverdrag = target;
+        [self _updateScrollEffects];
+    } completion:^(BOOL finished) {
+        [self _dismissWithAnimation:NO];
+    }];
+}
+
+- (void)_cancelSwipeOff {
+    _swipeOffDragging = NO;
+    _swipeOffSettling = YES;
+
+    [UIView animateWithDuration:0.3 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionAllowUserInteraction animations:^{
+        self->_swipeOffOverdrag = 0;
+        [self _updateScrollEffects];
+    } completion:^(BOOL finished) {
+        self->_swipeOffSettling = NO;
+        [self _restoreScrollViewsAfterSwipeOff];
+    }];
+}
+
+- (void)_restoreScrollViewsAfterSwipeOff {
+    UIScrollView *inner = _swipeOffInnerScrollView;
+    _swipeOffInnerScrollView = nil;
+    if (inner) {
+        inner.scrollEnabled = YES;
+        inner.panGestureRecognizer.enabled = YES;
+    }
+
+    _scrollView.scrollEnabled = YES;
+    _scrollView.panGestureRecognizer.enabled = YES;
+
+    [self _settleOnPage];
 }
 
 #pragma mark - Pull-down dismissal
