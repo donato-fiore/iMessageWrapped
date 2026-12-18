@@ -312,6 +312,10 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     if ([columns containsObject:@"item_type"]) {
         [source appendString:@" AND COALESCE(item_type, 0) = 0"];
     }
+    // exclude (what seems to be) imessage business accounts from results
+    [source appendString:
+        @" AND NOT EXISTS (SELECT 1 FROM chat_message_join cm JOIN chat c ON c.rowid = cm.chat_id "
+         "WHERE cm.message_id = message.rowid AND c.chat_identifier LIKE 'urn:biz:%')"];
     return source;
 }
 

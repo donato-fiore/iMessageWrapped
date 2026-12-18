@@ -93,6 +93,8 @@ Every query starts from this row set (`_messageSource`):
   (excludes tapbacks/reactions and other associated messages)
 - when the column exists, `COALESCE(item_type, 0) = 0`
   (excludes rows with a nonzero item type)
+- the message does not belong to a chat whose `chat_identifier` starts with
+  `urn:biz:` (excludes business-account chats from all analysis)
 
 Timestamps are stored as Apple-epoch nanoseconds on current iOS, while the
 queries bind seconds since 2001-01-01. Values of at least 1,000,000,000,000 are
