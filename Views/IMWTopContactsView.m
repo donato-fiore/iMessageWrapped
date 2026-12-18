@@ -3,11 +3,15 @@
 #import "Core/IMWCounterLabel.h"
 #import "../Database/model/IMWContactStats.h"
 
-static NSUInteger const kIMWContactLimit = 5;
+static CGFloat const kIMWContactCardSpacing = 10;
+static CGFloat const kIMWContactCardTopPadding = 4;
+static CGFloat const kIMWContactCardBottomPadding = 20;
 
 @implementation IMWTopContactsView {
     NSMutableArray<IMWCounterLabel *> *_counters;
     NSMutableArray<UIView *> *_cards;
+    NSUInteger _visibleCardCount;
+    CGFloat _headerHeight;
 }
 
 - (UIColor *)accentColor {
@@ -20,26 +24,27 @@ static NSUInteger const kIMWContactLimit = 5;
 
     _counters = [NSMutableArray array];
     _cards = [NSMutableArray array];
+    _visibleCardCount = NSUIntegerMax;
 
     UILabel *title = [self titleLabelWithText:@"Top Contacts"];
     UILabel *subtitle = [self subtitleLabelWithText:@"The people you talked to most"];
+    _headerHeight = 24 + [title intrinsicContentSize].height + 4 + [subtitle intrinsicContentSize].height + 16;
 
     UIScrollView *scrollView = [self cardScrollView];
 
     UIStackView *cards = [UIStackView new];
     cards.axis = UILayoutConstraintAxisVertical;
-    cards.spacing = 10;
+    cards.spacing = kIMWContactCardSpacing;
     cards.translatesAutoresizingMaskIntoConstraints = NO;
     [scrollView addSubview:cards];
 
-    NSUInteger count = MIN(contacts.count, kIMWContactLimit);
-    for (NSUInteger index = 0; index < count; index++) {
-        UIView *card = [self _cardForContact:contacts[index]];
+    for (IMWContactStats *contact in contacts) {
+        UIView *card = [self _cardForContact:contact];
         [cards addArrangedSubview:card];
         [_cards addObject:card];
     }
 
-    if (count == 0) {
+    if (contacts.count == 0) {
         NSString *emptyText = inProgress ? @"No contacts for this year" : [NSString stringWithFormat:@"No contacts in %ld", (long)year];
         UILabel *empty = [self captionLabelWithText:emptyText];
         empty.numberOfLines = 0;
@@ -66,14 +71,37 @@ static NSUInteger const kIMWContactLimit = 5;
         [scrollView.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor],
         [scrollView.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor],
 
-        [cards.topAnchor constraintEqualToAnchor:content.topAnchor constant:4],
-        [cards.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-20],
+        [cards.topAnchor constraintEqualToAnchor:content.topAnchor constant:kIMWContactCardTopPadding],
+        [cards.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-kIMWContactCardBottomPadding],
         [cards.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:20],
         [cards.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20],
         [cards.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-40]
     ]];
 
     return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    [self _updateVisibleCards];
+}
+
+- (void)_updateVisibleCards {
+    if (_cards.count == 0) return;
+
+    CGFloat height = CGRectGetHeight(self.bounds) - _headerHeight;
+    if (height <= 0) return;
+
+    CGFloat padding = kIMWContactCardTopPadding + kIMWContactCardBottomPadding;
+    NSInteger fit = (NSInteger)floor((height - padding + kIMWContactCardSpacing) / (68 + kIMWContactCardSpacing));
+    NSUInteger visible = (NSUInteger)MAX(1, MIN((NSInteger)_cards.count, fit));
+
+    if (visible == _visibleCardCount) return;
+    _visibleCardCount = visible;
+
+    [_cards enumerateObjectsUsingBlock:^(UIView *card, NSUInteger index, BOOL *stop) {
+        card.hidden = index >= visible;
+    }];
 }
 
 - (UIView *)_cardForContact:(IMWContactStats *)contact {
@@ -128,7 +156,8 @@ static NSUInteger const kIMWContactLimit = 5;
 
     [NSLayoutConstraint activateConstraints:@[
         [avatar.widthAnchor constraintEqualToConstant:48],
-        [avatar.heightAnchor constraintEqualToAnchor:avatar.widthAnchor]
+        [avatar.heightAnchor constraintEqualToAnchor:avatar.widthAnchor],
+        [card.heightAnchor constraintEqualToConstant:68]
     ]];
 
     return card;
