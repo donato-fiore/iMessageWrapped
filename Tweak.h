@@ -13,4 +13,5 @@
 - (void)_imw_databaseSnapshotForCurrentYear;
 - (void)_imw_presentWrappedAlertIfNeeded;
 - (void)_imw_showWrappedViewController;
+- (UINavigationItem *)navigationItem;
 @end

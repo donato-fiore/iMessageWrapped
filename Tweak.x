@@ -21,7 +21,7 @@ static NSString *const kIMessageWrappedProductName = @"iMessage Wrapped";
     [self _imw_presentWrappedAlertIfNeeded];
 }
 
-- (void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
+- (void)updateNavigationItems {
     %orig;
 
     if (![self imw_wrappedButtonItem]) {
@@ -29,12 +29,12 @@ static NSString *const kIMessageWrappedProductName = @"iMessage Wrapped";
         self.imw_wrappedButtonItem.accessibilityLabel = @"iMessage Wrapped";
     }
 
-    NSMutableArray<UIBarButtonItem *> *rightBarButtons = [[navigationItem rightBarButtonItems] mutableCopy];
+    NSMutableArray<UIBarButtonItem *> *rightBarButtons = [[[self navigationItem] rightBarButtonItems] mutableCopy];
     if (!rightBarButtons) rightBarButtons = [NSMutableArray new];
 
     if (![rightBarButtons containsObject:[self imw_wrappedButtonItem]]) {
         [rightBarButtons addObject:[self imw_wrappedButtonItem]];
-        navigationItem.rightBarButtonItems = rightBarButtons;
+        [self navigationItem].rightBarButtonItems = rightBarButtons;
     }
 }
 
