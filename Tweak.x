@@ -1,5 +1,8 @@
 #import "Tweak.h"
+#import "Localization/IMWLocalization.h"
 #import "Views/IMWWelcomeViewController.h"
+
+static NSString *const kIMessageWrappedAlertDismissedSeasonKey = @"imessage-wrapped-alert-dismissed-season";
 
 %hook CKConversationListCollectionViewController
 %property (nonatomic, strong) UIBarButtonItem *imw_wrappedButtonItem;
@@ -9,6 +12,12 @@
     %orig;
 
     [self _imw_databaseSnapshotForCurrentYear];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    %orig;
+
+    [self _imw_presentWrappedAlertIfNeeded];
 }
 
 - (void)_configureNavbarButtonsForNavigationItem:(UINavigationItem *)navigationItem {
@@ -26,6 +35,38 @@
         [rightBarButtons addObject:[self imw_wrappedButtonItem]];
         navigationItem.rightBarButtonItems = rightBarButtons;
     }
+}
+
+%new
+- (void)_imw_presentWrappedAlertIfNeeded {
+    if (![IMWDatabaseSnapshot isWithinWrappedSeason]) return;
+
+    NSInteger seasonYear = [IMWDatabaseSnapshot wrappedSeasonYear];
+    if ([[NSUserDefaults standardUserDefaults] integerForKey:kIMessageWrappedAlertDismissedSeasonKey] == seasonYear) return;
+    if (self.presentedViewController) return;
+
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:IMWLocalizedString(@"reminder.title", @"Title of the alert reminding users their iMessage Wrapped is available")
+                                                                   message:IMWLocalizedString(@"reminder.message", @"Message of the alert reminding users their iMessage Wrapped is available")
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:IMWLocalizedString(@"reminder.dismissButton.title", @"Title of the alert's dismiss button") style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        [[NSUserDefaults standardUserDefaults] setInteger:seasonYear forKey:kIMessageWrappedAlertDismissedSeasonKey];
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:IMWLocalizedString(@"reminder.viewButton.title", @"Title of the alert's view button") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [[NSUserDefaults standardUserDefaults] setInteger:seasonYear forKey:kIMessageWrappedAlertDismissedSeasonKey];
+
+        id<UIViewControllerTransitionCoordinator> coordinator = weakSelf.presentedViewController.transitionCoordinator;
+        if (coordinator) {
+            [coordinator animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                [weakSelf _imw_showWrappedViewController];
+            }];
+        } else {
+            [weakSelf _imw_showWrappedViewController];
+        }
+    }]];
+
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 %new

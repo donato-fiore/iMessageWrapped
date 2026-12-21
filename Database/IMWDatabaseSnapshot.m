@@ -24,6 +24,20 @@
     return components.month == 1 && components.day <= 7;
 }
 
++ (BOOL)isWithinWrappedSeason {
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    calendar.timeZone = NSTimeZone.localTimeZone;
+    NSDateComponents *components = [calendar components:NSCalendarUnitMonth | NSCalendarUnitDay fromDate:[NSDate date]];
+    return components.month == 12 || (components.month == 1 && components.day <= 7);
+}
+
++ (NSInteger)wrappedSeasonYear {
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    calendar.timeZone = NSTimeZone.localTimeZone;
+    NSDateComponents *components = [calendar components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:[NSDate date]];
+    return components.month == 1 ? components.year - 1 : components.year;
+}
+
 - (BOOL)isInProgress {
     return self.year == [[self class] currentYear];
 }

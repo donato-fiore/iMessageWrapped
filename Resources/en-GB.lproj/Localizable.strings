@@ -13,6 +13,12 @@
 "progress.accessibilityLabel" = "Pages";
 "progress.accessibilityValue" = "Page %1$lu of %2$lu";
 
+/* Reminder */
+"reminder.title" = "Your iMessage Wrapped is ready";
+"reminder.message" = "Take a look back at your messages from this year.";
+"reminder.dismissButton.title" = "Dismiss";
+"reminder.viewButton.title" = "View Wrapped";
+
 /* Welcome */
 "welcome.dismissButton.title" = "Dismiss";
 "welcome.startButton.title" = "Start";
