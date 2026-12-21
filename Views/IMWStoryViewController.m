@@ -2,6 +2,7 @@
 #import "Core/IMWBackdropView.h"
 #import "Core/IMWPageProgressView.h"
 #import "Core/IMWPageView.h"
+#import "Core/IMWMessageEffect.h"
 #import "Core/IMWPullDownDismissController.h"
 #import "IMWMessageTotalsView.h"
 #import "IMWTopContactsView.h"
@@ -83,6 +84,8 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat _pageWidth;
     BOOL _layoutIsRTL;
     BOOL _hasAppeared;
+    IMWMessageEffect *_confetti;
+    BOOL _hasPlayedFinale;
 }
 
 - (void)viewDidLoad {
@@ -385,6 +388,11 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
     [_animatedPages addIndex:page];
     [_pages[page] playAnimations];
+
+    if (page == _pages.count - 1 && !_hasPlayedFinale) {
+        _hasPlayedFinale = YES;
+        _confetti = [IMWMessageEffect playConfettiBehindContentInView:_pages[page]];
+    }
 }
 
 - (void)_preparePagesExcept:(NSUInteger)page {

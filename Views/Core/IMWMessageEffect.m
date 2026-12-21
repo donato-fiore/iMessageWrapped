@@ -13,14 +13,14 @@
 }
 
 + (instancetype)playSparklesBehindContentInView:(UIView *)host {
-    return [self play:@"CKSparklesEffect" inView:host duration:5 foreground:NO];
+    return [self play:@"CKSparklesEffect" inView:host duration:5 scrim:YES];
 }
 
-+ (instancetype)playConfettiInView:(UIView *)host {
-    return [self play:@"CKConfettiEffect" inView:host duration:6 foreground:YES];
++ (instancetype)playConfettiBehindContentInView:(UIView *)host {
+    return [self play:@"CKConfettiEffect" inView:host duration:6 scrim:NO];
 }
 
-+ (instancetype)play:(NSString *)name inView:(UIView *)host duration:(NSTimeInterval)duration foreground:(BOOL)foreground {
++ (instancetype)play:(NSString *)name inView:(UIView *)host duration:(NSTimeInterval)duration scrim:(BOOL)scrim {
     if (UIAccessibilityIsReduceMotionEnabled() || CGRectIsEmpty(host.bounds)) return nil;
 
     NSString *className = [name stringByAppendingString:@"View"];
@@ -42,25 +42,16 @@
     effect->_layers = @[back];
 
     // Keep background effects from washing out content
-    if (!foreground) {
+    if (scrim) {
         UIColor *background = [host.backgroundColor ?: [UIColor systemBackgroundColor] resolvedColorWithTraitCollection:host.traitCollection];
-        UIView *scrim = [[UIView alloc] initWithFrame:host.bounds];
-        scrim.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        scrim.userInteractionEnabled = NO;
-        scrim.backgroundColor = [background colorWithAlphaComponent:0.65];
-        [host insertSubview:scrim atIndex:1];
-        effect->_scrim = scrim;
+        UIView *scrimView = [[UIView alloc] initWithFrame:host.bounds];
+        scrimView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        scrimView.userInteractionEnabled = NO;
+        scrimView.backgroundColor = [background colorWithAlphaComponent:0.65];
+        [host insertSubview:scrimView atIndex:1];
+        effect->_scrim = scrimView;
     }
 
-    // ChatKit places the top layer above the transcript, separate from the background.
-    if (foreground) {
-        UIView<IMWMessageEffectLayer> *front = [[cls alloc] initWithFrame:host.bounds];
-        if (front) {
-            [front setZIndex:3];
-            [host addSubview:front];
-            effect->_layers = @[back, front];
-        }
-    }
     for (UIView<IMWMessageEffectLayer> *view in effect->_layers) {
         view.userInteractionEnabled = NO;
         view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
