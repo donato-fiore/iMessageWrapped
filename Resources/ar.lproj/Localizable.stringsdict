@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.messages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا رسائل</string>
+			<key>one</key>
+			<string>رسالة واحدة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>%1$lu رسائل</string>
+			<key>many</key>
+			<string>%1$lu رسالة</string>
+			<key>other</key>
+			<string>%1$lu رسالة</string>
+		</dict>
+	</dict>
+	<key>common.messageNoun</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@noun@</string>
+		<key>noun</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>رسالة</string>
+			<key>one</key>
+			<string>رسالة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>رسائل</string>
+			<key>many</key>
+			<string>رسالة</string>
+			<key>other</key>
+			<string>رسالة</string>
+		</dict>
+	</dict>
+	<key>common.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا أيام</string>
+			<key>one</key>
+			<string>يوم واحد</string>
+			<key>two</key>
+			<string>يومان</string>
+			<key>few</key>
+			<string>%1$lu أيام</string>
+			<key>many</key>
+			<string>%1$lu يومًا</string>
+			<key>other</key>
+			<string>%1$lu يوم</string>
+		</dict>
+	</dict>
+	<key>common.sent</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sent@</string>
+		<key>sent</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>other</key>
+			<string>%1$lu مرسلة</string>
+		</dict>
+	</dict>
+	<key>common.received</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@received@</string>
+		<key>received</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>other</key>
+			<string>%1$lu مستلمة</string>
+		</dict>
+	</dict>
+	<key>totals.caption.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ هذا العام</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا رسائل</string>
+			<key>one</key>
+			<string>رسالة واحدة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>%1$lu رسائل</string>
+			<key>many</key>
+			<string>%1$lu رسالة</string>
+			<key>other</key>
+			<string>%1$lu رسالة</string>
+		</dict>
+	</dict>
+	<key>totals.caption.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ في عام %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا رسائل</string>
+			<key>one</key>
+			<string>رسالة واحدة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>%1$lu رسائل</string>
+			<key>many</key>
+			<string>%1$lu رسالة</string>
+			<key>other</key>
+			<string>%1$lu رسالة</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>أرسلت %#@messages@ هذا العام</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا رسائل</string>
+			<key>one</key>
+			<string>رسالة واحدة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>%1$lu رسائل</string>
+			<key>many</key>
+			<string>%1$lu رسالة</string>
+			<key>other</key>
+			<string>%1$lu رسالة</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>أرسلت %#@messages@ في عام %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>zero</key>
+			<string>لا رسائل</string>
+			<key>one</key>
+			<string>رسالة واحدة</string>
+			<key>two</key>
+			<string>رسالتان</string>
+			<key>few</key>
+			<string>%1$lu رسائل</string>
+			<key>many</key>
+			<string>%1$lu رسالة</string>
+			<key>other</key>
+			<string>%1$lu رسالة</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

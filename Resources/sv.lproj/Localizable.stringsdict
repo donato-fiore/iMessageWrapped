@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.messages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu meddelande</string>
+			<key>other</key>
+			<string>%1$lu meddelanden</string>
+		</dict>
+	</dict>
+	<key>common.messageNoun</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@noun@</string>
+		<key>noun</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>meddelande</string>
+			<key>other</key>
+			<string>meddelanden</string>
+		</dict>
+	</dict>
+	<key>common.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu dag</string>
+			<key>other</key>
+			<string>%1$lu dagar</string>
+		</dict>
+	</dict>
+	<key>common.sent</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sent@</string>
+		<key>sent</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu skickat</string>
+			<key>other</key>
+			<string>%1$lu skickade</string>
+		</dict>
+	</dict>
+	<key>common.received</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@received@</string>
+		<key>received</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mottaget</string>
+			<key>other</key>
+			<string>%1$lu mottagna</string>
+		</dict>
+	</dict>
+	<key>totals.caption.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ i år</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu meddelande</string>
+			<key>other</key>
+			<string>%1$lu meddelanden</string>
+		</dict>
+	</dict>
+	<key>totals.caption.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ under %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu meddelande</string>
+			<key>other</key>
+			<string>%1$lu meddelanden</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Du skickade %#@messages@ i år</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu meddelande</string>
+			<key>other</key>
+			<string>%1$lu meddelanden</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Du skickade %#@messages@ under %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu meddelande</string>
+			<key>other</key>
+			<string>%1$lu meddelanden</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

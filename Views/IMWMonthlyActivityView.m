@@ -1,6 +1,7 @@
 #import "IMWMonthlyActivityView.h"
 #import "Core/IMWBarChartView.h"
 #import "../Database/model/Structs.h"
+#import "../Localization/IMWLocalization.h"
 
 @implementation IMWMonthlyActivityView {
     IMWBarChartView *_chart;
@@ -16,6 +17,7 @@
 
     NSCalendar *calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
     NSDateFormatter *formatter = [NSDateFormatter new];
+    formatter.locale = [NSLocale currentLocale];
     formatter.calendar = calendar;
     NSArray<NSString *> *monthNames = formatter.monthSymbols;
 
@@ -37,7 +39,7 @@
         [values addObject:@(month.total)];
 
         NSString *total = [NSNumberFormatter localizedStringFromNumber:@(month.total) numberStyle:NSNumberFormatterDecimalStyle];
-        [descriptions addObject:[NSString stringWithFormat:@"%@: %@", monthNames[index], total]];
+        [descriptions addObject:IMWLocalizedFormat(@"monthly.month.accessibilityEntry", monthNames[index], total)];
 
         if (month.total > peak) {
             peak = month.total;
@@ -45,18 +47,22 @@
         }
     }
 
-    UILabel *title = [self titleLabelWithText:@"Monthly Messages"];
-    UILabel *subtitle = [self subtitleLabelWithText:@"Sent and received, by month"];
+    UILabel *title = [self titleLabelWithText:IMWLocalizedString(@"monthly.title", @"Monthly activity page title")];
+    UILabel *subtitle = [self subtitleLabelWithText:IMWLocalizedString(@"monthly.subtitle", @"Monthly activity page subtitle")];
 
     _chart = [IMWBarChartView new];
     _chart.translatesAutoresizingMaskIntoConstraints = NO;
     _chart.values = values;
     _chart.labels = [self _monthLabelsFromFormatter:formatter count:values.count];
     _chart.highlightedIndex = highlightedIndex;
-    _chart.emptyMessage = inProgress ? @"No messages yet this year" : [NSString stringWithFormat:@"No messages in %ld", (long)year];
+    _chart.emptyMessage = inProgress
+        ? IMWLocalizedString(@"monthly.empty.currentYear", @"Shown when there are no messages yet this year")
+        : IMWLocalizedFormat(@"monthly.empty.year", IMWYearString(year));
     _chart.isAccessibilityElement = YES;
-    _chart.accessibilityLabel = @"Sent and received messages by month";
-    _chart.accessibilityValue = peak ? [descriptions componentsJoinedByString:@", "] : _chart.emptyMessage;
+    _chart.accessibilityLabel = IMWLocalizedString(@"monthly.chart.accessibilityLabel", @"Accessibility label for the monthly bar chart");
+    NSListFormatter *listFormatter = [NSListFormatter new];
+    listFormatter.locale = [NSLocale currentLocale];
+    _chart.accessibilityValue = peak ? [listFormatter stringFromItems:descriptions] : _chart.emptyMessage;
 
     [self.contentView addSubview:title];
     [self.contentView addSubview:subtitle];

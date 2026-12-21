@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.messages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mensagem</string>
+			<key>other</key>
+			<string>%1$lu mensagens</string>
+		</dict>
+	</dict>
+	<key>common.messageNoun</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@noun@</string>
+		<key>noun</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>mensagem</string>
+			<key>other</key>
+			<string>mensagens</string>
+		</dict>
+	</dict>
+	<key>common.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu dia</string>
+			<key>other</key>
+			<string>%1$lu dias</string>
+		</dict>
+	</dict>
+	<key>common.sent</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sent@</string>
+		<key>sent</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu enviado</string>
+			<key>other</key>
+			<string>%1$lu enviadas</string>
+		</dict>
+	</dict>
+	<key>common.received</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@received@</string>
+		<key>received</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu recebido</string>
+			<key>other</key>
+			<string>%1$lu recebidas</string>
+		</dict>
+	</dict>
+	<key>totals.caption.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ este ano</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mensagem</string>
+			<key>other</key>
+			<string>%1$lu mensagens</string>
+		</dict>
+	</dict>
+	<key>totals.caption.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ em %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mensagem</string>
+			<key>other</key>
+			<string>%1$lu mensagens</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Enviou %#@messages@ este ano</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mensagem</string>
+			<key>other</key>
+			<string>%1$lu mensagens</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Enviou %#@messages@ em %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu mensagem</string>
+			<key>other</key>
+			<string>%1$lu mensagens</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

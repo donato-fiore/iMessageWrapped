@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.messages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu संदेश</string>
+			<key>other</key>
+			<string>%1$lu संदेश</string>
+		</dict>
+	</dict>
+	<key>common.messageNoun</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@noun@</string>
+		<key>noun</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>संदेश</string>
+			<key>other</key>
+			<string>संदेश</string>
+		</dict>
+	</dict>
+	<key>common.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu दिन</string>
+			<key>other</key>
+			<string>%1$lu दिन</string>
+		</dict>
+	</dict>
+	<key>common.sent</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sent@</string>
+		<key>sent</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu भेजा गया</string>
+			<key>other</key>
+			<string>%1$lu भेजे गए</string>
+		</dict>
+	</dict>
+	<key>common.received</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@received@</string>
+		<key>received</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu मिला</string>
+			<key>other</key>
+			<string>%1$lu मिले</string>
+		</dict>
+	</dict>
+	<key>totals.caption.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>इस साल %#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu संदेश</string>
+			<key>other</key>
+			<string>%1$lu संदेश</string>
+		</dict>
+	</dict>
+	<key>totals.caption.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$@ में %#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu संदेश</string>
+			<key>other</key>
+			<string>%1$lu संदेश</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>आपने %#@messages@ भेजे (इस साल)</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu संदेश</string>
+			<key>other</key>
+			<string>%1$lu संदेश</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>आपने %#@messages@ भेजे (%2$@ में)</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu संदेश</string>
+			<key>other</key>
+			<string>%1$lu संदेश</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

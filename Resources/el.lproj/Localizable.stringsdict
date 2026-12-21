@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.messages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu μήνυμα</string>
+			<key>other</key>
+			<string>%1$lu μηνύματα</string>
+		</dict>
+	</dict>
+	<key>common.messageNoun</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@noun@</string>
+		<key>noun</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>μήνυμα</string>
+			<key>other</key>
+			<string>μηνύματα</string>
+		</dict>
+	</dict>
+	<key>common.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu ημέρα</string>
+			<key>other</key>
+			<string>%1$lu ημέρες</string>
+		</dict>
+	</dict>
+	<key>common.sent</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sent@</string>
+		<key>sent</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu απεσταλμένο</string>
+			<key>other</key>
+			<string>%1$lu απεσταλμένα</string>
+		</dict>
+	</dict>
+	<key>common.received</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@received@</string>
+		<key>received</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu ληφθέν</string>
+			<key>other</key>
+			<string>%1$lu ληφθέντα</string>
+		</dict>
+	</dict>
+	<key>totals.caption.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ φέτος</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu μήνυμα</string>
+			<key>other</key>
+			<string>%1$lu μηνύματα</string>
+		</dict>
+	</dict>
+	<key>totals.caption.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@messages@ το %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu μήνυμα</string>
+			<key>other</key>
+			<string>%1$lu μηνύματα</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.currentYear</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Έστειλες %#@messages@ φέτος</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu μήνυμα</string>
+			<key>other</key>
+			<string>%1$lu μηνύματα</string>
+		</dict>
+	</dict>
+	<key>yearComparison.title.year</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Έστειλες %#@messages@ το %2$@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lu</string>
+			<key>one</key>
+			<string>%1$lu μήνυμα</string>
+			<key>other</key>
+			<string>%1$lu μηνύματα</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

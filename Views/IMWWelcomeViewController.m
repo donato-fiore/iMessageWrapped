@@ -3,6 +3,7 @@
 #import "IMWStoryViewController.h"
 #import "Core/IMWPullDownDismissController.h"
 #import "../Database/IMWDatabaseSnapshot.h"
+#import "../Localization/IMWLocalization.h"
 
 @interface IMWWelcomeViewController () <IMWPullDownDismissControllerDelegate>
 @end
@@ -54,9 +55,9 @@
     _yearButton = [UIButton buttonWithType:UIButtonTypeSystem];
     _yearButton.translatesAutoresizingMaskIntoConstraints = NO;
     _yearButton.tintColor = [UIColor systemBlueColor];
-    _yearButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentRight;
-    _yearButton.accessibilityLabel = @"Year";
-    _yearButton.accessibilityHint = @"Opens a menu to choose a year";
+    _yearButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentTrailing;
+    _yearButton.accessibilityLabel = IMWLocalizedString(@"welcome.yearButton.accessibilityLabel", @"Accessibility label for the year button");
+    _yearButton.accessibilityHint = IMWLocalizedString(@"welcome.yearButton.accessibilityHint", @"Accessibility hint for the year button");
     [self _updateYearButton];
     [_introContainer addSubview:_yearButton];
 
@@ -91,7 +92,7 @@
     _startButton.layer.cornerRadius = 28;
     _startButton.layer.cornerCurve = kCACornerCurveContinuous;
     _startButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
-    [_startButton setTitle:@"Start" forState:UIControlStateNormal];
+    [_startButton setTitle:IMWLocalizedString(@"welcome.startButton.title", @"Title of the Start button") forState:UIControlStateNormal];
     [_startButton addTarget:self action:@selector(_startButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
     [_startButton addTarget:self action:@selector(_buttonTouchDown:) forControlEvents:UIControlEventTouchDown];
     [_startButton addTarget:self action:@selector(_buttonTouchUp:) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
@@ -102,7 +103,7 @@
     _dismissButton.translatesAutoresizingMaskIntoConstraints = NO;
     _dismissButton.tintColor = [UIColor secondaryLabelColor];
     _dismissButton.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
-    [_dismissButton setTitle:@"Dismiss" forState:UIControlStateNormal];
+    [_dismissButton setTitle:IMWLocalizedString(@"welcome.dismissButton.title", @"Title of the Dismiss button") forState:UIControlStateNormal];
     [_dismissButton addTarget:self action:@selector(_dismissButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
     [_dismissButton addTarget:self action:@selector(_buttonTouchDown:) forControlEvents:UIControlEventTouchDown];
     [_dismissButton addTarget:self action:@selector(_buttonTouchUp:) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
@@ -230,18 +231,20 @@
 }
 
 - (NSAttributedString *)_titleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
-    NSString *yearText = (snapshot && !snapshot.isInProgress) ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"year";
-    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
-    paragraph.lineHeightMultiple = 0.9;
-    return [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"Your %@,\nwrapped.", yearText] attributes:@{
+    NSString *title = (snapshot && !snapshot.isInProgress)
+        ? IMWLocalizedFormat(@"welcome.title.year", IMWYearString(snapshot.year))
+        : IMWLocalizedString(@"welcome.title.currentYear", @"Title for the current year");
+    return [[NSAttributedString alloc] initWithString:title attributes:@{
         NSFontAttributeName: [UIFont systemFontOfSize:52 weight:UIFontWeightBold],
         NSForegroundColorAttributeName: [UIColor labelColor]
     }];
 }
 
 - (NSString *)_subtitleForSnapshot:(IMWDatabaseSnapshot *)snapshot {
-    if (!snapshot) return @"No message data available.";
-    return snapshot.isInProgress ? @"A look back at your year so far." : @"A look back at your messages, emoji, and people.";
+    if (!snapshot) return IMWLocalizedString(@"welcome.subtitle.noData", @"Shown when there is no message data");
+    return snapshot.isInProgress
+        ? IMWLocalizedString(@"welcome.subtitle.inProgress", @"Subtitle for the current year")
+        : IMWLocalizedString(@"welcome.subtitle.completed", @"Subtitle for a past year");
 }
 
 - (UIMenu *)_yearMenu {
@@ -252,7 +255,7 @@
     __weak typeof(self) weakSelf = self;
     for (NSNumber *yearNumber in _availableYears) {
         NSInteger year = yearNumber.integerValue;
-        UIAction *action = [UIAction actionWithTitle:[NSString stringWithFormat:@"%ld", (long)year] image:nil identifier:nil handler:^(UIAction *selectedAction) {
+        UIAction *action = [UIAction actionWithTitle:IMWYearString(year) image:nil identifier:nil handler:^(UIAction *selectedAction) {
             [weakSelf _selectYear:year];
         }];
         action.state = year == selectedYear ? UIMenuElementStateOn : UIMenuElementStateOff;
@@ -263,11 +266,15 @@
 
 - (NSAttributedString *)_yearButtonTitleForYear:(NSInteger)year {
     UIFont *font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
+    BOOL rightToLeft = [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] == UIUserInterfaceLayoutDirectionRightToLeft;
+    paragraph.baseWritingDirection = rightToLeft ? NSWritingDirectionRightToLeft : NSWritingDirectionLeftToRight;
     NSDictionary<NSAttributedStringKey, id> *attributes = @{
         NSFontAttributeName: font,
-        NSForegroundColorAttributeName: [UIColor systemBlueColor]
+        NSForegroundColorAttributeName: [UIColor systemBlueColor],
+        NSParagraphStyleAttributeName: paragraph
     };
-    NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%ld", (long)year] attributes:attributes];
+    NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:IMWYearString(year) attributes:attributes];
     if (_availableYears.count == 0) return title;
 
     UIImage *chevron = [UIImage systemImageNamed:@"chevron.up.chevron.down" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:8 weight:UIImageSymbolWeightSemibold]];
@@ -283,7 +290,7 @@
 
 - (void)_updateYearButton {
     IMWDatabaseSnapshot *snapshot = self.snapshot;
-    NSString *title = snapshot ? [NSString stringWithFormat:@"%ld", (long)snapshot.year] : @"";
+    NSString *title = snapshot ? IMWYearString(snapshot.year) : @"";
     [_yearButton setAttributedTitle:snapshot ? [self _yearButtonTitleForYear:snapshot.year] : nil forState:UIControlStateNormal];
     _yearButton.accessibilityValue = title.length ? title : nil;
     _yearButton.menu = [self _yearMenu];

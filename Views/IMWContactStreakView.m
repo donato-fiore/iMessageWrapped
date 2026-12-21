@@ -1,8 +1,36 @@
 #import "Core/IMWContactAvatar.h"
 #import "IMWContactStreakView.h"
 #import "../Database/IMWMessageDatabase.h"
+#import "../Localization/IMWLocalization.h"
 
 static CGFloat const kIMWStreakAvatarSize = 110;
+
+static NSAttributedString *IMWStreakHeadline(NSString *daysText, NSString *contactName) {
+    NSMutableAttributedString *headline = [[NSMutableAttributedString alloc] initWithString:IMWLocalizedString(@"streak.headline", @"Streak length and name, like “12 days with Alex”") attributes:@{
+        NSFontAttributeName: [UIFont systemFontOfSize:22],
+        NSForegroundColorAttributeName: [UIColor labelColor]
+    }];
+
+    NSRange daysRange = [headline.string rangeOfString:@"%1$@"];
+    if (daysRange.location != NSNotFound) {
+        NSAttributedString *days = [[NSAttributedString alloc] initWithString:daysText attributes:@{
+            NSFontAttributeName: [UIFont boldSystemFontOfSize:24],
+            NSForegroundColorAttributeName: [UIColor labelColor]
+        }];
+        [headline replaceCharactersInRange:daysRange withAttributedString:days];
+    }
+
+    NSRange nameRange = [headline.string rangeOfString:@"%2$@"];
+    if (nameRange.location != NSNotFound) {
+        NSAttributedString *name = [[NSAttributedString alloc] initWithString:contactName attributes:@{
+            NSFontAttributeName: [UIFont systemFontOfSize:22],
+            NSForegroundColorAttributeName: [UIColor labelColor]
+        }];
+        [headline replaceCharactersInRange:nameRange withAttributedString:name];
+    }
+
+    return headline;
+}
 
 @implementation IMWContactStreakView {
     UIView *_avatar;
@@ -17,7 +45,7 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
-    UILabel *eyebrow = [self eyebrowLabelWithText:@"LONGEST STREAK"];
+    UILabel *eyebrow = [self eyebrowLabelWithText:IMWLocalizedString(@"streak.eyebrow", @"Small label above the streak")];
 
     _avatar = [UIView new];
 
@@ -57,29 +85,18 @@ static CGFloat const kIMWStreakAvatarSize = 110;
     dates.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
 
     if (streak) {
-        NSString *dayFormat = streak.days == 1 ? @"%lu day" : @"%lu days";
-        NSString *dayCount = [NSString localizedStringWithFormat:dayFormat, (unsigned long)streak.days];
-
-        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:dayCount attributes:@{
-            NSFontAttributeName: [UIFont boldSystemFontOfSize:24],
-            NSForegroundColorAttributeName: [UIColor labelColor]
-        }];
-
-        NSString *withName = [NSString stringWithFormat:@" with %@", streak.contactName];
-        NSAttributedString *nameText = [[NSAttributedString alloc] initWithString:withName attributes:@{
-            NSFontAttributeName: [UIFont systemFontOfSize:22],
-            NSForegroundColorAttributeName: [UIColor labelColor]
-        }];
-
-        [text appendAttributedString:nameText];
-        headline.attributedText = text;
+        NSString *dayCount = IMWLocalizedFormat(@"common.days", (unsigned long)streak.days);
+        headline.attributedText = IMWStreakHeadline(dayCount, streak.contactName);
 
         NSDateIntervalFormatter *formatter = [NSDateIntervalFormatter new];
+        formatter.locale = [NSLocale currentLocale];
         formatter.dateStyle = NSDateIntervalFormatterMediumStyle;
         formatter.timeStyle = NSDateIntervalFormatterNoStyle;
         dates.text = [formatter stringFromDate:streak.startDate toDate:streak.endDate];
     } else {
-        headline.text = inProgress ? @"No message streak this year" : [NSString stringWithFormat:@"No message streak in %ld", (long)year];
+        headline.text = inProgress
+            ? IMWLocalizedString(@"streak.empty.currentYear", @"Shown when there is no streak this year")
+            : IMWLocalizedFormat(@"streak.empty.year", IMWYearString(year));
         headline.font = [UIFont systemFontOfSize:20 weight:UIFontWeightMedium];
     }
 

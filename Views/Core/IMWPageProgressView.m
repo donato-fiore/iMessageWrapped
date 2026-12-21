@@ -1,4 +1,5 @@
 #import "IMWPageProgressView.h"
+#import "../../Localization/IMWLocalization.h"
 
 static CGFloat const kIMWProgressLineWidth = 4;
 static CGFloat const kIMWProgressSpacing = 6;
@@ -38,9 +39,12 @@ static CGFloat const kIMWProgressSpacing = 6;
 
     CGFloat inset = kIMWProgressLineWidth / 2;
     CGFloat midY = CGRectGetMidY(self.bounds);
+    BOOL rightToLeft = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat startX = rightToLeft ? CGRectGetMaxX(self.bounds) - inset : inset;
+    CGFloat endX = rightToLeft ? inset : CGRectGetMaxX(self.bounds) - inset;
     UIBezierPath *path = [UIBezierPath bezierPath];
-    [path moveToPoint:CGPointMake(inset, midY)];
-    [path addLineToPoint:CGPointMake(CGRectGetMaxX(self.bounds) - inset, midY)];
+    [path moveToPoint:CGPointMake(startX, midY)];
+    [path addLineToPoint:CGPointMake(endX, midY)];
 
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
@@ -116,7 +120,7 @@ static CGFloat const kIMWProgressSpacing = 6;
 
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitAdjustable;
-    self.accessibilityLabel = @"Pages";
+    self.accessibilityLabel = IMWLocalizedString(@"progress.accessibilityLabel", @"Accessibility label for the page indicator");
 
     return self;
 }
@@ -127,7 +131,7 @@ static CGFloat const kIMWProgressSpacing = 6;
     NSUInteger pageIndex = MIN((NSUInteger)lround(MAX(0, page)), _segments.count - 1);
     _currentPage = pageIndex;
 
-    self.accessibilityValue = [NSString stringWithFormat:@"Page %lu of %lu", (unsigned long)(_currentPage + 1), (unsigned long)_segments.count];
+    self.accessibilityValue = IMWLocalizedFormat(@"progress.accessibilityValue", (unsigned long)(_currentPage + 1), (unsigned long)_segments.count);
 
     [_segments enumerateObjectsUsingBlock:^(IMWProgressSegmentView *segment, NSUInteger index, BOOL *stop) {
         segment.progress = page - (CGFloat)index + 1;

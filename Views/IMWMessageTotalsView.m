@@ -1,5 +1,6 @@
 #import "IMWMessageTotalsView.h"
 #import "Core/IMWCounterLabel.h"
+#import "../Localization/IMWLocalization.h"
 
 @implementation IMWMessageTotalsView {
     IMWCounterLabel *_totalCounter;
@@ -11,7 +12,7 @@
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
-    UILabel *eyebrow = [self eyebrowLabelWithText:@"TOTAL MESSAGES"];
+    UILabel *eyebrow = [self eyebrowLabelWithText:IMWLocalizedString(@"totals.eyebrow", @"Small label above the message total")];
 
     _totalCounter = [[IMWCounterLabel alloc] initWithUpperBound:stats.total];
     _totalCounter.font = [UIFont monospacedDigitSystemFontOfSize:64 weight:UIFontWeightHeavy];
@@ -20,15 +21,16 @@
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
 
-    NSString *yearText = inProgress ? @"this year" : [NSString stringWithFormat:@"in %ld", (long)year];
-    NSString *captionText = [NSString stringWithFormat:@"%@ %@", stats.total == 1 ? @"message" : @"messages", yearText];
+    NSString *captionText = inProgress
+        ? IMWLocalizedFormat(@"totals.caption.currentYear", (unsigned long)stats.total)
+        : IMWLocalizedFormat(@"totals.caption.year", (unsigned long)stats.total, IMWYearString(year));
     UILabel *caption = [self captionLabelWithText:captionText];
 
     _sentCounter = [self _statCounterWithUpperBound:stats.sent];
     _receivedCounter = [self _statCounterWithUpperBound:stats.received];
     UIStackView *panels = [[UIStackView alloc] initWithArrangedSubviews:@[
-        [self _panelWithTitle:@"SENT" counter:_sentCounter],
-        [self _panelWithTitle:@"RECEIVED" counter:_receivedCounter]
+        [self _panelWithTitle:IMWLocalizedString(@"totals.sent", @"Label for messages sent") counter:_sentCounter],
+        [self _panelWithTitle:IMWLocalizedString(@"totals.received", @"Label for messages received") counter:_receivedCounter]
     ]];
     panels.axis = UILayoutConstraintAxisHorizontal;
     panels.distribution = UIStackViewDistributionFillEqually;

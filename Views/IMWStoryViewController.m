@@ -11,6 +11,7 @@
 #import "IMWYearComparisonView.h"
 #import "IMWSummaryView.h"
 #import "../Database/IMWDatabaseSnapshot.h"
+#import "../Localization/IMWLocalization.h"
 
 static CGFloat const kIMWPageInset = 20;
 static CGFloat const kIMWHeaderTop = 8;
@@ -80,11 +81,13 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     NSMutableIndexSet *_animatedPages;
     NSInteger _currentPage;
     CGFloat _pageWidth;
+    BOOL _layoutIsRTL;
     BOOL _hasAppeared;
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    _layoutIsRTL = [UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.view.semanticContentAttribute] == UIUserInterfaceLayoutDirectionRightToLeft;
     // Transparent root: moving the sheet away reveals the conversation list.
     self.view.backgroundColor = [UIColor clearColor];
 
@@ -118,11 +121,19 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _scrollView.directionalLockEnabled = YES;
     _scrollView.decelerationRate = UIScrollViewDecelerationRateFast;
     _scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
-    _scrollView.accessibilityHint = @"Swipe left or right to move between pages";
+    _scrollView.accessibilityHint = IMWLocalizedString(@"story.scrollView.accessibilityHint", @"Accessibility hint for swiping between pages");
+    // The pager lays out pages manually in physical coordinates, so its own
+    // coordinate system must stay left-to-right. Each page restores the
+    // localized direction for its contents.
+    _scrollView.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
     _scrollView.delegate = self;
     [_contentContainer addSubview:_scrollView];
 
+    UISemanticContentAttribute pageDirection = _layoutIsRTL
+        ? UISemanticContentAttributeForceRightToLeft
+        : UISemanticContentAttributeForceLeftToRight;
     for (IMWPageView *page in _pages) {
+        page.semanticContentAttribute = pageDirection;
         [_scrollView addSubview:page];
     }
 
@@ -142,7 +153,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     UIImageSymbolConfiguration *closeConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:15 weight:UIImageSymbolWeightSemibold];
     [_closeButton setImage:[UIImage systemImageNamed:@"xmark" withConfiguration:closeConfiguration] forState:UIControlStateNormal];
     [_closeButton addTarget:self action:@selector(_close) forControlEvents:UIControlEventTouchUpInside];
-    _closeButton.accessibilityLabel = @"Close";
+    _closeButton.accessibilityLabel = IMWLocalizedString(@"story.closeButton.accessibilityLabel", @"Accessibility label for the close button");
     [_contentContainer addSubview:_closeButton];
 
     // Anchor the chrome to the story's root safe area, not the container's.
@@ -216,9 +227,27 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _pageWidth = width;
     [self _layoutPages];
     if (widthChanged) {
-        _scrollView.contentOffset = CGPointMake(_currentPage * _pageWidth, 0);
+        _scrollView.contentOffset = CGPointMake([self _contentOffsetForPage:_currentPage], 0);
     }
     [self _updateScrollEffects];
+}
+
+- (CGFloat)_contentOffsetForPage:(NSInteger)page {
+    if (_pages.count == 0 || _pageWidth <= 0) return 0;
+    page = MAX(0, MIN((NSInteger)_pages.count - 1, page));
+    NSInteger physicalPage = _layoutIsRTL ? (NSInteger)_pages.count - 1 - page : page;
+    return physicalPage * _pageWidth;
+}
+
+- (CGFloat)_logicalPageForContentOffsetX:(CGFloat)x {
+    if (_pageWidth <= 0) return 0;
+    CGFloat physicalPage = x / _pageWidth;
+    if (!_layoutIsRTL) return physicalPage;
+    return (CGFloat)(MAX(0, (NSInteger)_pages.count - 1)) - physicalPage;
+}
+
+- (CGFloat)_dismissDirection {
+    return _layoutIsRTL ? 1.0 : -1.0;
 }
 
 - (void)_layoutPages {
@@ -228,10 +257,12 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     CGFloat bottom = height - safe.bottom - kIMWPageBottomInset;
     CGFloat pageHeight = MAX(1, bottom - top);
     CGFloat pageWidth = MAX(1, _pageWidth - kIMWPageInset * 2);
+    NSUInteger pageCount = _pages.count;
 
     [_pages enumerateObjectsUsingBlock:^(IMWPageView *page, NSUInteger index, BOOL *stop) {
+        NSUInteger slot = self->_layoutIsRTL ? pageCount - 1 - index : index;
         page.transform = CGAffineTransformIdentity;
-        page.frame = CGRectMake(index * self->_pageWidth + kIMWPageInset, top, pageWidth, pageHeight);
+        page.frame = CGRectMake(slot * self->_pageWidth + kIMWPageInset, top, pageWidth, pageHeight);
     }];
 
     _scrollView.contentSize = CGSizeMake(_pageWidth * _pages.count, height);
@@ -273,7 +304,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 - (void)_updateScrollEffects {
     if (_pageWidth <= 0 || _pages.count == 0) return;
 
-    CGFloat page = _scrollView.contentOffset.x / _pageWidth;
+    CGFloat page = [self _logicalPageForContentOffsetX:_scrollView.contentOffset.x];
     [_progressView setPage:page];
 
     if (_hasAppeared) {
@@ -304,7 +335,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
         if (swipingOffLastPage) {
             distance = swipeOffProgress;
             magnitude = swipeOffProgress;
-            horizontalOffset = -self->_swipeOffOverdrag;
+            horizontalOffset = [self _dismissDirection] * self->_swipeOffOverdrag;
         }
         CGFloat scale = 1 - kIMWPageScaleDrop * magnitude;
 
@@ -313,7 +344,8 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
         pageView.transform = transform;
         pageView.alpha = swipingOffLastPage ? 1 : 1 - kIMWPageAlphaDrop * magnitude;
-        pageView.contentView.transform = CGAffineTransformMakeTranslation(distance * kIMWContentParallax, 0);
+        CGFloat parallaxDirection = self->_layoutIsRTL ? -1.0 : 1.0;
+        pageView.contentView.transform = CGAffineTransformMakeTranslation(distance * kIMWContentParallax * parallaxDirection, 0);
 
         if (self->_hasAppeared && magnitude < kIMWPageAnimationThreshold) {
             [self _playPageIfNeeded:index];
@@ -337,7 +369,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 - (void)_settleOnPage {
     if (_pageWidth <= 0 || _pages.count == 0) return;
 
-    CGFloat pagePosition = _scrollView.contentOffset.x / _pageWidth;
+    CGFloat pagePosition = [self _logicalPageForContentOffsetX:_scrollView.contentOffset.x];
     NSInteger page = (NSInteger)lround(pagePosition);
     if (fabs(pagePosition - (CGFloat)page) > 0.02) return;
     page = MAX(0, MIN((NSInteger)_pages.count - 1, page));
@@ -366,7 +398,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 - (void)_scrollToPage:(NSUInteger)page {
     if (_pageWidth <= 0 || page >= _pages.count) return;
 
-    CGFloat offset = page * _pageWidth;
+    CGFloat offset = [self _contentOffsetForPage:(NSInteger)page];
     if (fabs(_scrollView.contentOffset.x - offset) < 0.5) return;
     [_scrollView setContentOffset:CGPointMake(offset, 0) animated:YES];
 }
@@ -388,11 +420,11 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
         vertical = fabs(translation.y);
     }
 
-    BOOL leftward = horizontal >= 1.0 ? velocity.x < 0 : translation.x < 0;
-    if (!leftward || horizontal <= vertical * 1.15) return NO;
+    CGFloat directional = (horizontal >= 1.0 ? velocity.x : translation.x) * [self _dismissDirection];
+    if (directional <= 0 || horizontal <= vertical * 1.15) return NO;
 
     // Only take over once the pager is settled on the last page.
-    CGFloat position = _scrollView.contentOffset.x / _pageWidth;
+    CGFloat position = [self _logicalPageForContentOffsetX:_scrollView.contentOffset.x];
     CGFloat lastPage = (CGFloat)(_pages.count - 1);
     if (fabs(position - lastPage) > 0.01) return NO;
 
@@ -411,7 +443,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
             break;
         case UIGestureRecognizerStateChanged: {
             if (!_swipeOffDragging) return;
-            CGFloat overdrag = -[gesture translationInView:self.view].x;
+            CGFloat overdrag = [self _dismissDirection] * [gesture translationInView:self.view].x;
             _swipeOffOverdrag = IMWClamp(overdrag, 0, _pageWidth);
             [self _updateScrollEffects];
             break;
@@ -442,7 +474,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     // Pin the pager exactly to its last page so the card only follows the
     // horizontal overdrag from here on.
     if (_pageWidth > 0 && _pages.count > 0) {
-        CGFloat lastOffset = (_pages.count - 1) * _pageWidth;
+        CGFloat lastOffset = [self _contentOffsetForPage:(NSInteger)_pages.count - 1];
         if (fabs(_scrollView.contentOffset.x - lastOffset) > 0.01) {
             _scrollView.contentOffset = CGPointMake(lastOffset, 0);
         }
@@ -454,7 +486,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
         _swipeOffInnerScrollView.panGestureRecognizer.enabled = NO;
     }
 
-    _swipeOffOverdrag = IMWClamp(-[gesture translationInView:self.view].x, 0, _pageWidth);
+    _swipeOffOverdrag = IMWClamp([self _dismissDirection] * [gesture translationInView:self.view].x, 0, _pageWidth);
     [self _updateScrollEffects];
 }
 
@@ -464,7 +496,8 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
     CGFloat threshold = IMWSwipeOffThreshold(_pageWidth);
     CGFloat minimumTravel = MAX(44.0, threshold * 0.35);
-    CGFloat projected = _swipeOffOverdrag + (-velocityX) * kIMWSwipeOffVelocityProjection;
+    CGFloat directionalVelocity = [self _dismissDirection] * velocityX;
+    CGFloat projected = _swipeOffOverdrag + directionalVelocity * kIMWSwipeOffVelocityProjection;
     BOOL committed = _swipeOffOverdrag > threshold || (projected > threshold && _swipeOffOverdrag > minimumTravel);
 
     if (committed) {
@@ -481,7 +514,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
 
     CGFloat target = _pageWidth;
     CGFloat remaining = MAX(1.0, target - _swipeOffOverdrag);
-    CGFloat speed = MAX(0.0, -velocityX);
+    CGFloat speed = MAX(0.0, [self _dismissDirection] * velocityX);
     CGFloat duration = MIN(0.30, MAX(0.18, remaining / MAX(800.0, speed)));
 
     [UIView animateWithDuration:duration delay:0 options:UIViewAnimationOptionCurveEaseOut | UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
@@ -562,7 +595,7 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     // Don't take over while the pager is still between pages: let the
     // horizontal swipe finish instead of stopping it mid-flight.
     if (_pageWidth > 0 && _pages.count > 0) {
-        CGFloat position = _scrollView.contentOffset.x / _pageWidth;
+        CGFloat position = [self _logicalPageForContentOffsetX:_scrollView.contentOffset.x];
         if (fabs(position - (CGFloat)lround(position)) > 0.01) return NO;
     }
 
@@ -584,9 +617,9 @@ static UIColor *IMWBlendColors(UIColor *from, UIColor *to, CGFloat progress, UIT
     _scrollView.scrollEnabled = NO;
     _scrollView.panGestureRecognizer.enabled = NO;
     if (_pageWidth > 0 && _pages.count > 0) {
-        NSInteger page = (NSInteger)lround(_scrollView.contentOffset.x / _pageWidth);
+        NSInteger page = (NSInteger)lround([self _logicalPageForContentOffsetX:_scrollView.contentOffset.x]);
         page = MAX(0, MIN((NSInteger)_pages.count - 1, page));
-        CGFloat pageOffset = page * _pageWidth;
+        CGFloat pageOffset = [self _contentOffsetForPage:page];
         if (fabs(_scrollView.contentOffset.x - pageOffset) > 0.01) {
             _scrollView.contentOffset = CGPointMake(pageOffset, 0);
         }

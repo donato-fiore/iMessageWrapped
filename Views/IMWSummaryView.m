@@ -2,13 +2,14 @@
 #import "IMWSummaryView.h"
 #import "Core/IMWCounterLabel.h"
 #import "../Database/IMWDatabaseSnapshot.h"
+#import "../Localization/IMWLocalization.h"
 
 static NSString *IMWNumber(NSUInteger count) {
     return [NSNumberFormatter localizedStringFromNumber:@(count) numberStyle:NSNumberFormatterDecimalStyle];
 }
 
 static NSString *IMWMessageCount(NSUInteger count) {
-    return [NSString stringWithFormat:@"%@ %@", IMWNumber(count), count == 1 ? @"message" : @"messages"];
+    return IMWLocalizedFormat(@"common.messages", (unsigned long)count);
 }
 
 @implementation IMWSummaryView {
@@ -19,8 +20,9 @@ static NSString *IMWMessageCount(NSUInteger count) {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
-    NSString *heading = [NSString stringWithFormat:@"iMessage Wrapped · %ld%@", (long)snapshot.year,
-                         snapshot.isInProgress ? @" SO FAR" : @""];
+    NSString *heading = snapshot.isInProgress
+        ? IMWLocalizedFormat(@"summary.heading.currentYear", @"iMessage Wrapped", IMWYearString(snapshot.year))
+        : IMWLocalizedFormat(@"summary.heading.year", @"iMessage Wrapped", IMWYearString(snapshot.year));
     UILabel *eyebrow = [self eyebrowLabelWithText:heading];
     eyebrow.adjustsFontSizeToFitWidth = YES;
 
@@ -32,9 +34,8 @@ static NSString *IMWMessageCount(NSUInteger count) {
     _total.adjustsFontSizeToFitWidth = YES;
     _total.minimumScaleFactor = 0.4;
 
-    UILabel *caption = [self captionLabelWithText:stats.total == 1 ? @"message" : @"messages"];
-    UILabel *split = [self subtitleLabelWithText:[NSString stringWithFormat:@"%@ sent  ·  %@ received",
-                                                 IMWNumber(stats.sent), IMWNumber(stats.received)]];
+    UILabel *caption = [self captionLabelWithText:IMWLocalizedFormat(@"common.messageNoun", (unsigned long)stats.total)];
+    UILabel *split = [self subtitleLabelWithText:IMWLocalizedFormat(@"summary.split", IMWNumber(stats.sent), IMWNumber(stats.received))];
     split.textAlignment = NSTextAlignmentCenter;
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, _total, caption, split]];
@@ -75,7 +76,7 @@ static NSString *IMWMessageCount(NSUInteger count) {
     if (contact) {
         UIView *avatar = IMWContactAvatar(contact, 44);
         NSString *name = contact.displayName.length ? contact.displayName : contact.contactIdentifier;
-        [stack addArrangedSubview:[self _row:@"Top contact" value:name detail:IMWMessageCount(contact.messageStats.total) icon:avatar]];
+        [stack addArrangedSubview:[self _row:IMWLocalizedString(@"summary.row.topContact", @"Label for the top contact row") value:name detail:IMWMessageCount(contact.messageStats.total) icon:avatar]];
     }
 
     IMWEmojiCount *favorite = snapshot.topEmoji.firstObject;
@@ -84,8 +85,8 @@ static NSString *IMWMessageCount(NSUInteger count) {
         emoji.font = [UIFont systemFontOfSize:34];
         emoji.textAlignment = NSTextAlignmentCenter;
         emoji.text = favorite.emoji;
-        NSString *sent = [NSString stringWithFormat:@"%@ sent", IMWNumber(favorite.count)];
-        [stack addArrangedSubview:[self _row:@"Favorite emoji" value:sent detail:nil icon:emoji]];
+        NSString *sent = IMWLocalizedFormat(@"common.sent", (unsigned long)favorite.count);
+        [stack addArrangedSubview:[self _row:IMWLocalizedString(@"summary.row.favoriteEmoji", @"Label for the favorite emoji row") value:sent detail:nil icon:emoji]];
     }
 
     NSUInteger peak = 0, month = 0;
@@ -98,16 +99,19 @@ static NSString *IMWMessageCount(NSUInteger count) {
         }
     }
     if (peak) {
-        NSString *name = [NSDateFormatter new].standaloneMonthSymbols[month];
+        NSDateFormatter *formatter = [NSDateFormatter new];
+        formatter.locale = [NSLocale currentLocale];
+        formatter.calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
+        NSString *name = formatter.standaloneMonthSymbols[month];
         UIImageView *calendar = [self _symbol:@"calendar" color:[UIColor systemPurpleColor]];
-        [stack addArrangedSubview:[self _row:@"Busiest month" value:name detail:IMWMessageCount(peak) icon:calendar]];
+        [stack addArrangedSubview:[self _row:IMWLocalizedString(@"summary.row.busiestMonth", @"Label for the busiest month row") value:name detail:IMWMessageCount(peak) icon:calendar]];
     }
 
     IMWContactStreak *streak = snapshot.longestContactStreak;
     if (streak) {
-        NSString *days = [NSString stringWithFormat:@"%@ %@", IMWNumber(streak.days), streak.days == 1 ? @"day" : @"days"];
+        NSString *days = IMWLocalizedFormat(@"common.days", (unsigned long)streak.days);
         UIImageView *flame = [self _symbol:@"flame.fill" color:[UIColor systemOrangeColor]];
-        [stack addArrangedSubview:[self _row:@"Longest streak" value:days detail:streak.contactName icon:flame]];
+        [stack addArrangedSubview:[self _row:IMWLocalizedString(@"summary.row.longestStreak", @"Label for the longest streak row") value:days detail:streak.contactName icon:flame]];
     }
 }
 

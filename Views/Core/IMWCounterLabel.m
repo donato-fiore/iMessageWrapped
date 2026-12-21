@@ -48,12 +48,15 @@ static const CFTimeInterval kIMWCountDuration = 1.75;
 }
 
 - (void)_showValue:(NSInteger)value {
-    NSString *number = [NSNumberFormatter localizedStringFromNumber:@(value) numberStyle:NSNumberFormatterDecimalStyle];
-    self.text = [number stringByAppendingString:self.suffix ?: @""];
+    if (self.valueFormatter) {
+        self.text = self.valueFormatter(value);
+        return;
+    }
+    self.text = [NSNumberFormatter localizedStringFromNumber:@(value) numberStyle:NSNumberFormatterDecimalStyle];
 }
 
-- (void)setSuffix:(NSString *)suffix {
-    _suffix = [suffix copy];
+- (void)setValueFormatter:(NSString *(^)(NSInteger))valueFormatter {
+    _valueFormatter = [valueFormatter copy];
     [self _showValue:_lowerBound];
 }
 

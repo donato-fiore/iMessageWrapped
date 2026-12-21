@@ -1,5 +1,6 @@
 #import "IMWYearComparisonView.h"
 #import "../Database/IMWDatabaseSnapshot.h"
+#import "../Localization/IMWLocalization.h"
 
 @implementation IMWYearComparisonView {
     NSMutableArray<UIProgressView *> *_bars;
@@ -16,18 +17,19 @@
     _maximum = MAX(1, [[_counts valueForKeyPath:@"@max.self"] doubleValue]);
 
     NSNumber *sent = _counts.firstObject;
-    NSString *period = snapshot.isInProgress ? @"this year" : @(snapshot.year).stringValue;
-    if (!snapshot.isInProgress) period = [@"in " stringByAppendingString:period];
-    UILabel *title = [self titleLabelWithText:[NSString stringWithFormat:@"You sent %@ %@ %@",
-        [NSNumberFormatter localizedStringFromNumber:sent numberStyle:NSNumberFormatterDecimalStyle],
-        sent.integerValue == 1 ? @"message" : @"messages", period]];
+    NSString *titleText = snapshot.isInProgress
+        ? IMWLocalizedFormat(@"yearComparison.title.currentYear", (unsigned long)sent.unsignedLongValue)
+        : IMWLocalizedFormat(@"yearComparison.title.year", (unsigned long)sent.unsignedLongValue, IMWYearString(snapshot.year));
+    UILabel *title = [self titleLabelWithText:titleText];
     title.numberOfLines = 0;
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[title]];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 12;
     if (_counts.count > 1) {
-        NSString *prior = snapshot.isInProgress ? @"last year" : @(snapshot.year - 1).stringValue;
+        NSString *prior = snapshot.isInProgress
+            ? IMWLocalizedString(@"yearComparison.prior.lastYear", @"Refers to last year in comparison sentences")
+            : IMWYearString(snapshot.year - 1);
         UILabel *subtitle = [self subtitleLabelWithText:[self comparisonWithPeriod:prior]];
         [stack addArrangedSubview:subtitle];
         [stack setCustomSpacing:6 afterView:title];
@@ -54,16 +56,26 @@
 - (NSString *)comparisonWithPeriod:(NSString *)prior {
     double current = _counts[0].doubleValue;
     double previous = _counts[1].doubleValue;
-    if (current == previous) return [NSString stringWithFormat:@"That’s the same as %@.", prior];
-    if (!previous) return [NSString stringWithFormat:@"No sent messages recorded for %@.", prior];
-    double percent = fabs(current - previous) * 100 / previous;
-    NSString *change = percent < 1 ? @"less than 1%" : [NSString stringWithFormat:@"%.0f%%", percent];
-    return [NSString stringWithFormat:@"That’s %@ %@ than %@.", change, current > previous ? @"more" : @"fewer", prior];
+    if (current == previous) return IMWLocalizedFormat(@"yearComparison.same", prior);
+    if (!previous) return IMWLocalizedFormat(@"yearComparison.noPrevious", prior);
+    double fraction = fabs(current - previous) / previous;
+    NSString *change;
+    if (fraction < 0.01) {
+        change = IMWLocalizedString(@"yearComparison.change.lessThanOnePercent", @"Comparison of less than 1%");
+    } else {
+        NSNumberFormatter *formatter = [NSNumberFormatter new];
+        formatter.locale = [NSLocale currentLocale];
+        formatter.numberStyle = NSNumberFormatterPercentStyle;
+        formatter.maximumFractionDigits = 0;
+        change = [formatter stringFromNumber:@(fraction)];
+    }
+    if (current > previous) return IMWLocalizedFormat(@"yearComparison.more", change, prior);
+    return IMWLocalizedFormat(@"yearComparison.fewer", change, prior);
 }
 
 - (UIView *)cardForYear:(NSInteger)year count:(NSNumber *)count highlighted:(BOOL)highlighted {
-    UILabel *yearLabel = [self captionLabelWithText:@(year).stringValue];
-    yearLabel.textAlignment = NSTextAlignmentLeft;
+    UILabel *yearLabel = [self captionLabelWithText:IMWYearString(year)];
+    yearLabel.textAlignment = NSTextAlignmentNatural;
     yearLabel.textColor = highlighted ? self.accentColor : UIColor.secondaryLabelColor;
     UILabel *total = [UILabel new];
     total.font = [UIFont monospacedDigitSystemFontOfSize:20 weight:UIFontWeightBold];
@@ -73,6 +85,9 @@
     bar.progressTintColor = highlighted ? self.accentColor : UIColor.systemGrayColor;
     bar.trackTintColor = UIColor.quaternarySystemFillColor;
     bar.progress = count.doubleValue / _maximum;
+    if ([UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.semanticContentAttribute] == UIUserInterfaceLayoutDirectionRightToLeft) {
+        bar.transform = CGAffineTransformMakeScale(-1, 1);
+    }
     [_bars addObject:bar];
 
     UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[yearLabel, total]];
@@ -81,12 +96,12 @@
     card.axis = UILayoutConstraintAxisVertical;
     card.spacing = 12;
     card.layoutMarginsRelativeArrangement = YES;
-    card.layoutMargins = UIEdgeInsetsMake(16, 18, 18, 18);
+    card.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(16, 18, 18, 18);
     card.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
     card.layer.cornerRadius = 18;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.isAccessibilityElement = YES;
-    card.accessibilityLabel = [NSString stringWithFormat:@"%@, %@ sent", yearLabel.text, total.text];
+    card.accessibilityLabel = IMWLocalizedFormat(@"yearComparison.card.accessibility", yearLabel.text, IMWLocalizedFormat(@"common.sent", (unsigned long)count.unsignedLongValue));
     return card;
 }
 

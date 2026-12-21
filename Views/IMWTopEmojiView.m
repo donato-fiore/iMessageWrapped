@@ -1,6 +1,7 @@
 #import "IMWTopEmojiView.h"
 #import "Core/IMWCounterLabel.h"
 #import "../Database/IMWMessageDatabase.h"
+#import "../Localization/IMWLocalization.h"
 
 static NSUInteger const kIMWFavoriteLimit = 5;
 static CGFloat const kIMWEmojiTileSize = 56;
@@ -20,7 +21,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
 
     _tiles = [NSMutableArray array];
 
-    UILabel *eyebrow = [self eyebrowLabelWithText:@"EMOJI SENT"];
+    UILabel *eyebrow = [self eyebrowLabelWithText:IMWLocalizedString(@"topEmoji.eyebrow", @"Small label above the emoji count")];
 
     _totalCounter = [[IMWCounterLabel alloc] initWithUpperBound:total];
     _totalCounter.font = [UIFont monospacedDigitSystemFontOfSize:56 weight:UIFontWeightHeavy];
@@ -29,11 +30,18 @@ static CGFloat const kIMWEmojiTileSize = 56;
     _totalCounter.adjustsFontSizeToFitWidth = YES;
     _totalCounter.minimumScaleFactor = 0.4;
 
-    NSString *yearText = inProgress ? @"this year" : [NSString stringWithFormat:@"in %ld", (long)year];
-    UILabel *caption = [self captionLabelWithText:[NSString stringWithFormat:@"emoji %@", yearText]];
+    NSString *captionText = inProgress ? IMWLocalizedString(@"topEmoji.caption.currentYear", @"Caption under the emoji total this year") : IMWLocalizedFormat(@"topEmoji.caption.year", IMWYearString(year));
+    UILabel *caption = [self captionLabelWithText:captionText];
 
     NSUInteger count = MIN(favorites.count, kIMWFavoriteLimit);
-    NSString *sectionText = count ? @"YOUR FAVORITES" : [NSString stringWithFormat:@"NO FAVORITES %@", yearText.uppercaseString];
+    NSString *sectionText;
+    if (count) {
+        sectionText = IMWLocalizedString(@"topEmoji.section.favorites", @"Heading above the favorite emoji");
+    } else if (inProgress) {
+        sectionText = IMWLocalizedString(@"topEmoji.section.noFavorites.currentYear", @"Shown when there are no favorite emoji yet this year");
+    } else {
+        sectionText = IMWLocalizedFormat(@"topEmoji.section.noFavorites.year", IMWYearString(year));
+    }
     UILabel *section = [self sectionLabelWithText:sectionText];
 
     UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, _totalCounter, caption, section]];
@@ -143,7 +151,7 @@ static CGFloat const kIMWEmojiTileSize = 56;
     ]];
 
     tile.isAccessibilityElement = YES;
-    tile.accessibilityLabel = [NSString stringWithFormat:@"%@, %lu sent", entry.emoji, (unsigned long)entry.count];
+    tile.accessibilityLabel = IMWLocalizedFormat(@"topEmoji.tile.accessibility", entry.emoji, IMWLocalizedFormat(@"common.sent", (unsigned long)entry.count));
 
     return tile;
 }

@@ -44,6 +44,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
         NSKernAttributeName: @1.4
     }];
     label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
     label.translatesAutoresizingMaskIntoConstraints = NO;
     return label;
 }
@@ -53,6 +54,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     label.text = text;
     label.font = [UIFont boldSystemFontOfSize:28];
     label.textColor = [UIColor labelColor];
+    label.numberOfLines = 0;
     label.translatesAutoresizingMaskIntoConstraints = NO;
     return label;
 }
@@ -75,6 +77,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
         NSKernAttributeName: @1.2
     }];
     label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
     label.translatesAutoresizingMaskIntoConstraints = NO;
     return label;
 }
@@ -85,6 +88,7 @@ static CGFloat const kIMWPageCornerRadius = 32;
     label.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
     label.textColor = [UIColor secondaryLabelColor];
     label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
     label.translatesAutoresizingMaskIntoConstraints = NO;
     return label;
 }

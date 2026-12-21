@@ -1,5 +1,6 @@
 #import "IMWBarChartView.h"
 #import <QuartzCore/QuartzCore.h>
+#import "../../Localization/IMWLocalization.h"
 
 @protocol IMWChatKitTheme <NSObject>
 @optional
@@ -39,10 +40,13 @@ static NSString *IMWChartValueText(NSNumber *number) {
     double divisor = millions ? 1000000.0 : 1000.0;
 
     NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+    formatter.locale = [NSLocale currentLocale];
     formatter.numberStyle = NSNumberFormatterDecimalStyle;
     formatter.maximumFractionDigits = oneDecimal ? 1 : 0;
 
-    NSString *suffix = millions ? @"M" : @"K";
+    NSString *suffix = millions
+        ? IMWLocalizedString(@"chart.compact.millions", @"Shown after large numbers, like 2.5M")
+        : IMWLocalizedString(@"chart.compact.thousands", @"Shown after large numbers, like 5K");
     return [[formatter stringFromNumber:@(value / divisor)] stringByAppendingString:suffix];
 }
 
@@ -59,7 +63,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
         self.backgroundColor = [UIColor clearColor];
         self.contentMode = UIViewContentModeRedraw;
         _highlightedIndex = -1;
-        _emptyMessage = @"No data";
+        _emptyMessage = IMWLocalizedString(@"common.noData", @"Shown when a chart has no data");
     }
     return self;
 }
@@ -159,6 +163,7 @@ static NSString *IMWChartValueText(NSNumber *number) {
         NSForegroundColorAttributeName: [[UIColor secondaryLabelColor] colorWithAlphaComponent:_valueLabelsAlpha]
     };
     CGContextRef context = UIGraphicsGetCurrentContext();
+    BOOL rightToLeft = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
 
     for (NSUInteger index = 0; index < count; index++) {
         CGFloat value = MAX(0, self.values[index].doubleValue);
@@ -166,7 +171,8 @@ static NSString *IMWChartValueText(NSNumber *number) {
         CGFloat barHeight = fullBarHeight * _animationProgress;
         CGFloat fullBarY = barAreaBottom - fullBarHeight;
         CGFloat barY = barAreaBottom - barHeight;
-        CGFloat x = index * slot + (slot - barWidth) / 2;
+        CGFloat slotX = rightToLeft ? width - (index + 1) * slot : index * slot;
+        CGFloat x = slotX + (slot - barWidth) / 2;
 
         if (barHeight > 0) {
             CGRect bar = CGRectMake(x, barY, barWidth, barHeight);
@@ -197,19 +203,19 @@ static NSString *IMWChartValueText(NSNumber *number) {
 
         NSString *valueText = IMWChartValueText(self.values[index]);
         CGSize valueSize = [valueText sizeWithAttributes:valueAttributes];
-        CGPoint valuePoint = CGPointMake(index * slot + (slot - valueSize.width) / 2, fullBarY - valueSize.height - 2);
+        CGPoint valuePoint = CGPointMake(slotX + (slot - valueSize.width) / 2, fullBarY - valueSize.height - 2);
         [valueText drawAtPoint:valuePoint withAttributes:valueAttributes];
 
         if (index < self.labels.count) {
             NSString *label = self.labels[index];
             CGSize size = [label sizeWithAttributes:textAttributes];
-            [label drawAtPoint:CGPointMake(index * slot + (slot - size.width) / 2, labelBaseline) withAttributes:textAttributes];
+            [label drawAtPoint:CGPointMake(slotX + (slot - size.width) / 2, labelBaseline) withAttributes:textAttributes];
         }
     }
 }
 
 - (void)_drawEmptyState {
-    NSString *message = self.emptyMessage.length ? self.emptyMessage : @"No data";
+    NSString *message = self.emptyMessage.length ? self.emptyMessage : IMWLocalizedString(@"common.noData", @"Shown when a chart has no data");
     NSDictionary *attributes = @{
         NSFontAttributeName: [UIFont systemFontOfSize:16 weight:UIFontWeightMedium],
         NSForegroundColorAttributeName: [UIColor secondaryLabelColor]
@@ -222,7 +228,8 @@ static NSString *IMWChartValueText(NSNumber *number) {
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     [super traitCollectionDidChange:previousTraitCollection];
 
-    if (previousTraitCollection.userInterfaceStyle != self.traitCollection.userInterfaceStyle) {
+    if (previousTraitCollection.userInterfaceStyle != self.traitCollection.userInterfaceStyle ||
+        previousTraitCollection.layoutDirection != self.traitCollection.layoutDirection) {
         [self setNeedsDisplay];
     }
 }

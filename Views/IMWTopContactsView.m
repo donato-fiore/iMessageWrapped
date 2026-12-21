@@ -2,6 +2,7 @@
 #import "IMWTopContactsView.h"
 #import "Core/IMWCounterLabel.h"
 #import "../Database/model/IMWContactStats.h"
+#import "../Localization/IMWLocalization.h"
 
 static CGFloat const kIMWContactCardSpacing = 10;
 static CGFloat const kIMWContactCardTopPadding = 4;
@@ -12,6 +13,7 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
     NSMutableArray<UIView *> *_cards;
     NSUInteger _visibleCardCount;
     CGFloat _headerHeight;
+    UILabel *_subtitleLabel;
 }
 
 - (UIColor *)accentColor {
@@ -26,9 +28,9 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
     _cards = [NSMutableArray array];
     _visibleCardCount = NSUIntegerMax;
 
-    UILabel *title = [self titleLabelWithText:@"Top Contacts"];
-    UILabel *subtitle = [self subtitleLabelWithText:@"The people you talked to most"];
-    _headerHeight = 24 + [title intrinsicContentSize].height + 4 + [subtitle intrinsicContentSize].height + 16;
+    UILabel *title = [self titleLabelWithText:IMWLocalizedString(@"topContacts.title", @"Top contacts page title")];
+    UILabel *subtitle = [self subtitleLabelWithText:IMWLocalizedString(@"topContacts.subtitle", @"Top contacts page subtitle")];
+    _subtitleLabel = subtitle;
 
     UIScrollView *scrollView = [self cardScrollView];
 
@@ -45,7 +47,9 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
     }
 
     if (contacts.count == 0) {
-        NSString *emptyText = inProgress ? @"No contacts for this year" : [NSString stringWithFormat:@"No contacts in %ld", (long)year];
+        NSString *emptyText = inProgress
+            ? IMWLocalizedString(@"topContacts.empty.currentYear", @"Shown when there are no contacts this year")
+            : IMWLocalizedFormat(@"topContacts.empty.year", IMWYearString(year));
         UILabel *empty = [self captionLabelWithText:emptyText];
         empty.numberOfLines = 0;
         [cards addArrangedSubview:empty];
@@ -83,6 +87,7 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
 
 - (void)layoutSubviews {
     [super layoutSubviews];
+    _headerHeight = CGRectGetMaxY(_subtitleLabel.frame) + 16;
     [self _updateVisibleCards];
 }
 
@@ -116,9 +121,13 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
 
     IMWMessageStats stats = contact.messageStats;
     IMWCounterLabel *sent = [[IMWCounterLabel alloc] initWithUpperBound:stats.sent];
-    sent.suffix = @" sent";
+    sent.valueFormatter = ^NSString *(NSInteger value) {
+        return IMWLocalizedFormat(@"common.sent", (unsigned long)value);
+    };
     IMWCounterLabel *received = [[IMWCounterLabel alloc] initWithUpperBound:stats.received];
-    received.suffix = @" received";
+    received.valueFormatter = ^NSString *(NSInteger value) {
+        return IMWLocalizedFormat(@"common.received", (unsigned long)value);
+    };
 
     for (IMWCounterLabel *counter in @[sent, received]) {
         counter.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightMedium];
@@ -151,7 +160,7 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
     card.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     card.layer.cornerRadius = 16;
     card.layer.cornerCurve = kCACornerCurveContinuous;
-    card.layoutMargins = UIEdgeInsetsMake(10, 10, 10, 14);
+    card.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(10, 10, 10, 14);
     card.layoutMarginsRelativeArrangement = YES;
 
     [NSLayoutConstraint activateConstraints:@[

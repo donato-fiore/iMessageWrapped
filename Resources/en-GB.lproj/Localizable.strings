@@ -1,0 +1,77 @@
+/* Chart */
+"chart.compact.millions" = "M";
+"chart.compact.thousands" = "K";
+
+/* Common */
+"common.noData" = "No data";
+
+/* Story chrome */
+"story.closeButton.accessibilityLabel" = "Close";
+"story.scrollView.accessibilityHint" = "Swipe left or right to move between pages";
+
+/* Progress */
+"progress.accessibilityLabel" = "Pages";
+"progress.accessibilityValue" = "Page %1$lu of %2$lu";
+
+/* Welcome */
+"welcome.dismissButton.title" = "Dismiss";
+"welcome.startButton.title" = "Start";
+"welcome.subtitle.completed" = "A look back at your messages, emoji, and people.";
+"welcome.subtitle.inProgress" = "A look back at your year so far.";
+"welcome.subtitle.noData" = "No message data available.";
+"welcome.title.currentYear" = "Your year,\nwrapped.";
+"welcome.title.year" = "Your %1$@,\nwrapped.";
+"welcome.yearButton.accessibilityHint" = "Opens a menu to choose a year";
+"welcome.yearButton.accessibilityLabel" = "Year";
+
+/* Message totals */
+"totals.eyebrow" = "TOTAL MESSAGES";
+"totals.received" = "RECEIVED";
+"totals.sent" = "SENT";
+
+/* Top contacts */
+"topContacts.empty.currentYear" = "No contacts for this year";
+"topContacts.empty.year" = "No contacts in %1$@";
+"topContacts.subtitle" = "The people you talked to most";
+"topContacts.title" = "Top Contacts";
+
+/* Top emoji */
+"topEmoji.caption.currentYear" = "emoji this year";
+"topEmoji.caption.year" = "emoji in %1$@";
+"topEmoji.eyebrow" = "EMOJI SENT";
+"topEmoji.section.favorites" = "YOUR FAVOURITES";
+"topEmoji.section.noFavorites.currentYear" = "NO FAVOURITES THIS YEAR";
+"topEmoji.section.noFavorites.year" = "NO FAVOURITES IN %1$@";
+"topEmoji.tile.accessibility" = "%1$@, %2$@";
+
+/* Monthly activity */
+"monthly.chart.accessibilityLabel" = "Sent and received messages by month";
+"monthly.empty.currentYear" = "No messages yet this year";
+"monthly.empty.year" = "No messages in %1$@";
+"monthly.month.accessibilityEntry" = "%1$@: %2$@";
+"monthly.subtitle" = "Sent and received, by month";
+"monthly.title" = "Monthly Messages";
+
+/* Streak */
+"streak.empty.currentYear" = "No message streak this year";
+"streak.empty.year" = "No message streak in %1$@";
+"streak.eyebrow" = "LONGEST STREAK";
+"streak.headline" = "%1$@ with %2$@";
+
+/* Year comparison */
+"yearComparison.card.accessibility" = "%1$@, %2$@";
+"yearComparison.change.lessThanOnePercent" = "less than 1%";
+"yearComparison.fewer" = "That’s %1$@ fewer than %2$@.";
+"yearComparison.more" = "That’s %1$@ more than %2$@.";
+"yearComparison.noPrevious" = "No sent messages recorded for %1$@.";
+"yearComparison.prior.lastYear" = "last year";
+"yearComparison.same" = "That’s the same as %1$@.";
+
+/* Summary */
+"summary.heading.currentYear" = "%1$@ · %2$@ SO FAR";
+"summary.heading.year" = "%1$@ · %2$@";
+"summary.row.busiestMonth" = "Busiest month";
+"summary.row.favoriteEmoji" = "Favourite emoji";
+"summary.row.longestStreak" = "Longest streak";
+"summary.row.topContact" = "Top contact";
+"summary.split" = "%1$@ sent  ·  %2$@ received";
