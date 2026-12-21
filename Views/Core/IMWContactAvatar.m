@@ -17,7 +17,7 @@ static UIImage *IMWGenericAvatar(CGFloat diameter) {
         CGGradientRelease(gradient);
         CGColorSpaceRelease(rgb);
 
-        CGContextSetFillColorWithColor(cg, UIColor.whiteColor.CGColor);
+        CGContextSetFillColorWithColor(cg, [UIColor whiteColor].CGColor);
         CGContextFillEllipseInRect(cg, CGRectMake(0.31, 0.18, 0.38, 0.40));
         CGContextFillEllipseInRect(cg, CGRectMake(0.10, 0.63, 0.80, 0.58));
     }];
@@ -45,7 +45,7 @@ UIView *IMWContactAvatar(IMWContactStats *contact, CGFloat diameter) {
         initial.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
         [avatar addSubview:initial];
     } else {
-        avatar.backgroundColor = UIColor.clearColor;
+        avatar.backgroundColor = [UIColor clearColor];
         avatar.layer.cornerRadius = 0;
         avatar.image = IMWGenericAvatar(diameter);
         avatar.contentMode = UIViewContentModeScaleAspectFit;

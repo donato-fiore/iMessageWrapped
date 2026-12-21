@@ -76,14 +76,14 @@
 - (UIView *)cardForYear:(NSInteger)year count:(NSNumber *)count highlighted:(BOOL)highlighted {
     UILabel *yearLabel = [self captionLabelWithText:IMWYearString(year)];
     yearLabel.textAlignment = NSTextAlignmentNatural;
-    yearLabel.textColor = highlighted ? self.accentColor : UIColor.secondaryLabelColor;
+    yearLabel.textColor = highlighted ? self.accentColor : [UIColor secondaryLabelColor];
     UILabel *total = [UILabel new];
     total.font = [UIFont monospacedDigitSystemFontOfSize:20 weight:UIFontWeightBold];
     total.text = [NSNumberFormatter localizedStringFromNumber:count numberStyle:NSNumberFormatterDecimalStyle];
 
     UIProgressView *bar = [UIProgressView new];
-    bar.progressTintColor = highlighted ? self.accentColor : UIColor.systemGrayColor;
-    bar.trackTintColor = UIColor.quaternarySystemFillColor;
+    bar.progressTintColor = highlighted ? self.accentColor : [UIColor systemGrayColor];
+    bar.trackTintColor = [UIColor quaternarySystemFillColor];
     bar.progress = count.doubleValue / _maximum;
     if ([UIView userInterfaceLayoutDirectionForSemanticContentAttribute:self.semanticContentAttribute] == UIUserInterfaceLayoutDirectionRightToLeft) {
         bar.transform = CGAffineTransformMakeScale(-1, 1);
@@ -97,7 +97,7 @@
     card.spacing = 12;
     card.layoutMarginsRelativeArrangement = YES;
     card.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(16, 18, 18, 18);
-    card.backgroundColor = UIColor.tertiarySystemGroupedBackgroundColor;
+    card.backgroundColor = [UIColor tertiarySystemGroupedBackgroundColor];
     card.layer.cornerRadius = 18;
     card.layer.cornerCurve = kCACornerCurveContinuous;
     card.isAccessibilityElement = YES;
