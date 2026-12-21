@@ -1,15 +1,12 @@
-## iMessageWrapped
+# iMessageWrapped
 
-### Stats:
-- Messages sent/received
-- Messages sent/received per contact
-- Messages sent/received per day/week/month
-- Favorite contacts
-- Favorite emojis
-- Unique contacts
-- Most used words
+Tap the calendar icon in the Messages conversation list to open iMessage Wrapped.
 
-### Database layer
+## Stats
 
-See [Database/README.md](Database/README.md) for `IMWMessageDatabase`, usage examples,
-selection/attribution rules, and archived-body decoder integration.
+1. Messages sent/received
+2. Top contacts
+3. Emoji sent
+4. Monthly breakdown
+5. Longest streak
+6. Year Comparison
