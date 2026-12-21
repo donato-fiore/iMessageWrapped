@@ -9,6 +9,7 @@
 
 @implementation IMWMessageEffect {
     NSArray<UIView<IMWMessageEffectLayer> *> *_layers;
+    UIView *_scrim;
 }
 
 + (instancetype)playSparklesBehindContentInView:(UIView *)host {
@@ -40,6 +41,17 @@
     [host insertSubview:back atIndex:0];
     effect->_layers = @[back];
 
+    // Keep background effects from washing out content
+    if (!foreground) {
+        UIColor *background = [host.backgroundColor ?: [UIColor systemBackgroundColor] resolvedColorWithTraitCollection:host.traitCollection];
+        UIView *scrim = [[UIView alloc] initWithFrame:host.bounds];
+        scrim.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        scrim.userInteractionEnabled = NO;
+        scrim.backgroundColor = [background colorWithAlphaComponent:0.65];
+        [host insertSubview:scrim atIndex:1];
+        effect->_scrim = scrim;
+    }
+
     // ChatKit places the top layer above the transcript, separate from the background.
     if (foreground) {
         UIView<IMWMessageEffectLayer> *front = [[cls alloc] initWithFrame:host.bounds];
@@ -68,6 +80,8 @@
         [view removeFromSuperview];
     }
     _layers = nil;
+    [_scrim removeFromSuperview];
+    _scrim = nil;
 }
 
 @end
