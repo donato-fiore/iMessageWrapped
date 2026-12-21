@@ -87,6 +87,7 @@ static CGFloat const kIMWContactCardBottomPadding = 20;
 
 - (void)layoutSubviews {
     [super layoutSubviews];
+    [self.contentView layoutIfNeeded];
     _headerHeight = CGRectGetMaxY(_subtitleLabel.frame) + 16;
     [self _updateVisibleCards];
 }
