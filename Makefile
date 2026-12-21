@@ -25,6 +25,10 @@ iMessageWrapped_LIBRARIES = sqlite3
 iMessageWrapped_BUNDLE_NAME = iMessageWrapped
 iMessageWrapped_BUNDLE_RESOURCE_DIRS = Resources
 
+ifneq ($(filter 1 true yes,$(DEMO)),)
+iMessageWrapped_CFLAGS += -DIMW_DEMO=1
+endif
+
 include $(THEOS_MAKE_PATH)/tweak.mk
 
 deploy:: package

@@ -8,12 +8,16 @@
     if (self) {
         _contactIdentifier = [identifier copy];
         _messageStats = stats;
+#ifdef IMW_DEMO
+        _displayName = [identifier copy];
+#else
         CNContact *contact = [self _contactForIdentifier:identifier];
         NSString *name = contact ? [CNContactFormatter stringFromContact:contact style:CNContactFormatterStyleFullName] : nil;
         _displayName = [(name.length ? name : identifier) copy];
         if (contact.thumbnailImageData.length) {
             _contactImage = [UIImage imageWithData:contact.thumbnailImageData];
         }
+#endif
     }
 
     return self;
