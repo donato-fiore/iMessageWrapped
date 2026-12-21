@@ -1,9 +1,9 @@
 Package: com.fiore.imessagewrapped
 Name: iMessageWrapped
-Version: 0.0.1
+Version: 1.0
 Architecture: iphoneos-arm
-Description: An awesome MobileSubstrate tweak!
-Maintainer: fiore
-Author: fiore
+Description: iMessage Wrapped is a Spotify Wrapped-style recap of your messaging history.
+Maintainer: fiore & iCraze
+Author: fiore & iCraze
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5000)
+Depends: mobilesubstrate
