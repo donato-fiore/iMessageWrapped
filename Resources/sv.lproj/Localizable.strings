@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Svep åt vänster eller höger för att byta sida";
 "progress.accessibilityLabel" = "Sidor";
 "progress.accessibilityValue" = "Sida %1$lu / %2$lu";
+"reminder.title" = "Din %1$@ är klar";
+"reminder.message" = "Ta en titt på dina meddelanden från i år.";
+"reminder.dismissButton.title" = "Stäng";
+"reminder.viewButton.title" = "Visa %1$@";
 "welcome.dismissButton.title" = "Stäng";
 "welcome.startButton.title" = "Starta";
 "welcome.subtitle.completed" = "En tillbakablick på dina meddelanden, emojier och kontakter.";

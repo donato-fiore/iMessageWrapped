@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Przesuń w lewo lub w prawo, aby zmienić stronę";
 "progress.accessibilityLabel" = "Strony";
 "progress.accessibilityValue" = "Strona %1$lu / %2$lu";
+"reminder.title" = "Twój %1$@ jest gotowy";
+"reminder.message" = "Przejrzyj swoje wiadomości z tego roku.";
+"reminder.dismissButton.title" = "Zamknij";
+"reminder.viewButton.title" = "Wyświetl %1$@";
 "welcome.dismissButton.title" = "Zamknij";
 "welcome.startButton.title" = "Zacznij";
 "welcome.subtitle.completed" = "Przegląd Twoich wiadomości, emoji i kontaktów.";

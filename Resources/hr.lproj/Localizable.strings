@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Prijeđi prstom ulijevo ili udesno za promjenu stranice";
 "progress.accessibilityLabel" = "Stranice";
 "progress.accessibilityValue" = "Stranica %1$lu / %2$lu";
+"reminder.title" = "Tvoj %1$@ je spreman";
+"reminder.message" = "Osvrni se na svoje poruke iz ove godine.";
+"reminder.dismissButton.title" = "Zatvori";
+"reminder.viewButton.title" = "Prikaži %1$@";
 "welcome.dismissButton.title" = "Zatvori";
 "welcome.startButton.title" = "Započni";
 "welcome.subtitle.completed" = "Osvrt na tvoje poruke, emojije i kontakte.";

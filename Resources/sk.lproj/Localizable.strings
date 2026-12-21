@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Potiahnutím doľava alebo doprava zmeníte stránku";
 "progress.accessibilityLabel" = "Stránky";
 "progress.accessibilityValue" = "Stránka %1$lu / %2$lu";
+"reminder.title" = "Váš %1$@ je pripravený";
+"reminder.message" = "Pozrite sa späť na svoje správy z tohto roka.";
+"reminder.dismissButton.title" = "Zavrieť";
+"reminder.viewButton.title" = "Zobraziť %1$@";
 "welcome.dismissButton.title" = "Zavrieť";
 "welcome.startButton.title" = "Začať";
 "welcome.subtitle.completed" = "Prehľad vašich správ, emoji a kontaktov.";

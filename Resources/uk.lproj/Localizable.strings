@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Проведіть ліворуч або праворуч для переходу між сторінками";
 "progress.accessibilityLabel" = "Сторінки";
 "progress.accessibilityValue" = "Сторінка %1$lu / %2$lu";
+"reminder.title" = "Ваш %1$@ готовий";
+"reminder.message" = "Погляньте на свої повідомлення за цей рік.";
+"reminder.dismissButton.title" = "Закрити";
+"reminder.viewButton.title" = "Переглянути %1$@";
 "welcome.dismissButton.title" = "Закрити";
 "welcome.startButton.title" = "Почати";
 "welcome.subtitle.completed" = "Ваші повідомлення, емодзі й контакти за рік.";

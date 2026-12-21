@@ -3,6 +3,7 @@
 #import "Views/IMWWelcomeViewController.h"
 
 static NSString *const kIMessageWrappedAlertDismissedSeasonKey = @"imessage-wrapped-alert-dismissed-season";
+static NSString *const kIMessageWrappedProductName = @"iMessage Wrapped";
 
 %hook CKConversationListCollectionViewController
 %property (nonatomic, strong) UIBarButtonItem *imw_wrappedButtonItem;
@@ -45,7 +46,7 @@ static NSString *const kIMessageWrappedAlertDismissedSeasonKey = @"imessage-wrap
     if ([[NSUserDefaults standardUserDefaults] integerForKey:kIMessageWrappedAlertDismissedSeasonKey] == seasonYear) return;
     if (self.presentedViewController) return;
 
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:IMWLocalizedString(@"reminder.title", @"Title of the alert reminding users their iMessage Wrapped is available")
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:IMWLocalizedFormat(@"reminder.title", kIMessageWrappedProductName)
                                                                    message:IMWLocalizedString(@"reminder.message", @"Message of the alert reminding users their iMessage Wrapped is available")
                                                             preferredStyle:UIAlertControllerStyleAlert];
 
@@ -53,7 +54,7 @@ static NSString *const kIMessageWrappedAlertDismissedSeasonKey = @"imessage-wrap
     [alert addAction:[UIAlertAction actionWithTitle:IMWLocalizedString(@"reminder.dismissButton.title", @"Title of the alert's dismiss button") style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
         [[NSUserDefaults standardUserDefaults] setInteger:seasonYear forKey:kIMessageWrappedAlertDismissedSeasonKey];
     }]];
-    [alert addAction:[UIAlertAction actionWithTitle:IMWLocalizedString(@"reminder.viewButton.title", @"Title of the alert's view button") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:IMWLocalizedFormat(@"reminder.viewButton.title", kIMessageWrappedProductName) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         [[NSUserDefaults standardUserDefaults] setInteger:seasonYear forKey:kIMessageWrappedAlertDismissedSeasonKey];
 
         id<UIViewControllerTransitionCoordinator> coordinator = weakSelf.presentedViewController.transitionCoordinator;

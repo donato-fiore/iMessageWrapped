@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Σάρωσε αριστερά ή δεξιά για αλλαγή σελίδας";
 "progress.accessibilityLabel" = "Σελίδες";
 "progress.accessibilityValue" = "Σελίδα %1$lu / %2$lu";
+"reminder.title" = "Το %1$@ σου είναι έτοιμο";
+"reminder.message" = "Ρίξε μια ματιά στα μηνύματά σου από φέτος.";
+"reminder.dismissButton.title" = "Κλείσιμο";
+"reminder.viewButton.title" = "Προβολή %1$@";
 "welcome.dismissButton.title" = "Κλείσιμο";
 "welcome.startButton.title" = "Έναρξη";
 "welcome.subtitle.completed" = "Μια αναδρομή στα μηνύματα, τα emoji και τις επαφές σου.";

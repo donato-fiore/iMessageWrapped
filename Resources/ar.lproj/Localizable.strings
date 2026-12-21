@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "اسحب لليسار أو اليمين للتنقل بين الصفحات";
 "progress.accessibilityLabel" = "الصفحات";
 "progress.accessibilityValue" = "الصفحة %1$lu من %2$lu";
+"reminder.title" = "%1$@ جاهز للمشاهدة";
+"reminder.message" = "ألقِ نظرة على رسائلك من هذا العام.";
+"reminder.dismissButton.title" = "إغلاق";
+"reminder.viewButton.title" = "عرض %1$@";
 "welcome.dismissButton.title" = "إغلاق";
 "welcome.startButton.title" = "ابدأ";
 "welcome.subtitle.completed" = "نظرة على رسائلك ورموزك التعبيرية وجهات اتصالك.";

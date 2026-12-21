@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Sayfalar arasında geçmek için sola veya sağa kaydır";
 "progress.accessibilityLabel" = "Sayfalar";
 "progress.accessibilityValue" = "Sayfa %1$lu / %2$lu";
+"reminder.title" = "%1$@ hazır";
+"reminder.message" = "Bu yılki mesajlarına bir göz at.";
+"reminder.dismissButton.title" = "Kapat";
+"reminder.viewButton.title" = "%1$@ öğesini görüntüle";
 "welcome.dismissButton.title" = "Kapat";
 "welcome.startButton.title" = "Başla";
 "welcome.subtitle.completed" = "Mesajlarına, emojilerine ve konuştuğun kişilere bir bakış.";

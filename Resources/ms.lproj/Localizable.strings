@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Leret ke kiri atau kanan untuk menukar halaman";
 "progress.accessibilityLabel" = "Halaman";
 "progress.accessibilityValue" = "Halaman %1$lu / %2$lu";
+"reminder.title" = "%1$@ anda sudah sedia";
+"reminder.message" = "Imbas semula mesej anda dari tahun ini.";
+"reminder.dismissButton.title" = "Tutup";
+"reminder.viewButton.title" = "Lihat %1$@";
 "welcome.dismissButton.title" = "Tutup";
 "welcome.startButton.title" = "Mula";
 "welcome.subtitle.completed" = "Imbas kembali mesej, emoji dan kenalan anda.";

@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Az oldalak közötti váltáshoz legyints balra vagy jobbra";
 "progress.accessibilityLabel" = "Oldalak";
 "progress.accessibilityValue" = "Oldal %1$lu / %2$lu";
+"reminder.title" = "%1$@ készen áll";
+"reminder.message" = "Nézz vissza az idei üzeneteidre.";
+"reminder.dismissButton.title" = "Bezárás";
+"reminder.viewButton.title" = "%1$@ megtekintése";
 "welcome.dismissButton.title" = "Bezárás";
 "welcome.startButton.title" = "Kezdés";
 "welcome.subtitle.completed" = "Az üzeneteid, emojijaid és beszélgetőpartnereid áttekintése.";

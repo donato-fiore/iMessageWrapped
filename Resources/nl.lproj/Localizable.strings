@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Veeg naar links of rechts om van pagina te wisselen";
 "progress.accessibilityLabel" = "Pagina’s";
 "progress.accessibilityValue" = "Pagina %1$lu / %2$lu";
+"reminder.title" = "Je %1$@ is klaar";
+"reminder.message" = "Kijk terug op je berichten van dit jaar.";
+"reminder.dismissButton.title" = "Sluiten";
+"reminder.viewButton.title" = "%1$@ bekijken";
 "welcome.dismissButton.title" = "Sluiten";
 "welcome.startButton.title" = "Starten";
 "welcome.subtitle.completed" = "Een terugblik op je berichten, emoji’s en contacten.";

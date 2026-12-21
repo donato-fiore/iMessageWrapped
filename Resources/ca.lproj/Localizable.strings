@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Llisca cap a l’esquerra o la dreta per canviar de pàgina";
 "progress.accessibilityLabel" = "Pàgines";
 "progress.accessibilityValue" = "Pàgina %1$lu / %2$lu";
+"reminder.title" = "El teu %1$@ ja està llest";
+"reminder.message" = "Fes un repàs als teus missatges d’aquest any.";
+"reminder.dismissButton.title" = "Tanca";
+"reminder.viewButton.title" = "Veure %1$@";
 "welcome.dismissButton.title" = "Tanca";
 "welcome.startButton.title" = "Comença";
 "welcome.subtitle.completed" = "Un repàs als teus missatges, emojis i contactes.";

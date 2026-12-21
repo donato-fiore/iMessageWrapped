@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "पेज बदलने के लिए बाएँ या दाएँ स्वाइप करें";
 "progress.accessibilityLabel" = "पेज";
 "progress.accessibilityValue" = "पेज %1$lu / %2$lu";
+"reminder.title" = "आपका %1$@ तैयार है";
+"reminder.message" = "इस साल के अपने संदेशों पर एक नज़र डालें।";
+"reminder.dismissButton.title" = "बंद करें";
+"reminder.viewButton.title" = "%1$@ देखें";
 "welcome.dismissButton.title" = "बंद करें";
 "welcome.startButton.title" = "शुरू करें";
 "welcome.subtitle.completed" = "आपके संदेशों, इमोजी और संपर्कों की एक झलक।";

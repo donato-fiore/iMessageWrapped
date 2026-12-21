@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "יש להחליק שמאלה או ימינה למעבר בין עמודים";
 "progress.accessibilityLabel" = "עמודים";
 "progress.accessibilityValue" = "עמוד %1$lu מתוך %2$lu";
+"reminder.title" = "%1$@ שלך מוכן";
+"reminder.message" = "מבט לאחור על ההודעות שלך מהשנה הזו.";
+"reminder.dismissButton.title" = "סגירה";
+"reminder.viewButton.title" = "הצגת %1$@";
 "welcome.dismissButton.title" = "סגירה";
 "welcome.startButton.title" = "התחלה";
 "welcome.subtitle.completed" = "מבט לאחור על ההודעות, האימוג׳י ואנשי הקשר שלך.";

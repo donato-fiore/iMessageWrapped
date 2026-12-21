@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Смахните влево или вправо для перехода между страницами";
 "progress.accessibilityLabel" = "Страницы";
 "progress.accessibilityValue" = "Страница %1$lu / %2$lu";
+"reminder.title" = "Ваш %1$@ готов";
+"reminder.message" = "Взгляните на свои сообщения за этот год.";
+"reminder.dismissButton.title" = "Закрыть";
+"reminder.viewButton.title" = "Посмотреть %1$@";
 "welcome.dismissButton.title" = "Закрыть";
 "welcome.startButton.title" = "Начать";
 "welcome.subtitle.completed" = "Ваши сообщения, эмодзи и собеседники за год.";

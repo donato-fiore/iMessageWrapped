@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Zum Blättern nach links oder rechts streichen";
 "progress.accessibilityLabel" = "Seiten";
 "progress.accessibilityValue" = "Seite %1$lu / %2$lu";
+"reminder.title" = "Dein %1$@ ist bereit";
+"reminder.message" = "Wirf einen Blick auf deine Nachrichten aus diesem Jahr.";
+"reminder.dismissButton.title" = "Schließen";
+"reminder.viewButton.title" = "%1$@ ansehen";
 "welcome.dismissButton.title" = "Schließen";
 "welcome.startButton.title" = "Starten";
 "welcome.subtitle.completed" = "Deine Nachrichten, Emojis und Kontakte im Rückblick.";

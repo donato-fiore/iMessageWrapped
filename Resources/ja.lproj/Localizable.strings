@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "左右にスワイプしてページを切り替えます";
 "progress.accessibilityLabel" = "ページ";
 "progress.accessibilityValue" = "%1$lu / %2$lu ページ";
+"reminder.title" = "%1$@の準備ができました";
+"reminder.message" = "今年のメッセージを振り返ってみましょう。";
+"reminder.dismissButton.title" = "閉じる";
+"reminder.viewButton.title" = "%1$@を見る";
 "welcome.dismissButton.title" = "閉じる";
 "welcome.startButton.title" = "始める";
 "welcome.subtitle.completed" = "メッセージや絵文字、やり取りした相手を振り返りましょう。";

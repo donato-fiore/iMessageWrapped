@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "왼쪽이나 오른쪽으로 쓸어넘겨 페이지를 이동하세요";
 "progress.accessibilityLabel" = "페이지";
 "progress.accessibilityValue" = "페이지 %1$lu / %2$lu";
+"reminder.title" = "%1$@이 준비되었습니다";
+"reminder.message" = "올해 주고받은 메시지를 돌아보세요.";
+"reminder.dismissButton.title" = "닫기";
+"reminder.viewButton.title" = "%1$@ 보기";
 "welcome.dismissButton.title" = "닫기";
 "welcome.startButton.title" = "시작";
 "welcome.subtitle.completed" = "메시지, 이모티콘, 대화 상대를 돌아보세요.";

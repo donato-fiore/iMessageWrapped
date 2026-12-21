@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Sveip til venstre eller høyre for å bytte side";
 "progress.accessibilityLabel" = "Sider";
 "progress.accessibilityValue" = "Side %1$lu / %2$lu";
+"reminder.title" = "%1$@ er klart";
+"reminder.message" = "Ta en titt på meldingene dine fra dette året.";
+"reminder.dismissButton.title" = "Lukk";
+"reminder.viewButton.title" = "Vis %1$@";
 "welcome.dismissButton.title" = "Lukk";
 "welcome.startButton.title" = "Start";
 "welcome.subtitle.completed" = "Et tilbakeblikk på meldingene, emojiene og kontaktene dine.";

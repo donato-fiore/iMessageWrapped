@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Glisează spre stânga sau dreapta pentru a schimba pagina";
 "progress.accessibilityLabel" = "Pagini";
 "progress.accessibilityValue" = "Pagina %1$lu / %2$lu";
+"reminder.title" = "%1$@ este gata";
+"reminder.message" = "Aruncă o privire asupra mesajelor tale din acest an.";
+"reminder.dismissButton.title" = "Închide";
+"reminder.viewButton.title" = "Vezi %1$@";
 "welcome.dismissButton.title" = "Închide";
 "welcome.startButton.title" = "Începe";
 "welcome.subtitle.completed" = "O privire în urmă asupra mesajelor, emojiurilor și contactelor tale.";

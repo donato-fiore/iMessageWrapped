@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "向左或向右轻扫以切换页面";
 "progress.accessibilityLabel" = "页面";
 "progress.accessibilityValue" = "第 %1$lu 页，共 %2$lu 页";
+"reminder.title" = "你的%1$@已就绪";
+"reminder.message" = "回顾你今年的信息。";
+"reminder.dismissButton.title" = "关闭";
+"reminder.viewButton.title" = "查看%1$@";
 "welcome.dismissButton.title" = "关闭";
 "welcome.startButton.title" = "开始";
 "welcome.subtitle.completed" = "回顾你的信息、表情符号和聊天对象。";

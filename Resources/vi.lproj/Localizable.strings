@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "Vuốt sang trái hoặc phải để chuyển trang";
 "progress.accessibilityLabel" = "Trang";
 "progress.accessibilityValue" = "Trang %1$lu / %2$lu";
+"reminder.title" = "%1$@ của bạn đã sẵn sàng";
+"reminder.message" = "Nhìn lại tin nhắn của bạn trong năm nay.";
+"reminder.dismissButton.title" = "Đóng";
+"reminder.viewButton.title" = "Xem %1$@";
 "welcome.dismissButton.title" = "Đóng";
 "welcome.startButton.title" = "Bắt đầu";
 "welcome.subtitle.completed" = "Nhìn lại tin nhắn, biểu tượng cảm xúc và những người bạn trò chuyện cùng.";

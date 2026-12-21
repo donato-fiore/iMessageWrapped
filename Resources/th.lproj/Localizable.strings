@@ -5,6 +5,10 @@
 "story.scrollView.accessibilityHint" = "ปัดไปทางซ้ายหรือขวาเพื่อเปลี่ยนหน้า";
 "progress.accessibilityLabel" = "หน้า";
 "progress.accessibilityValue" = "หน้า %1$lu / %2$lu";
+"reminder.title" = "%1$@ ของคุณพร้อมแล้ว";
+"reminder.message" = "ย้อนดูข้อความของคุณจากปีนี้";
+"reminder.dismissButton.title" = "ปิด";
+"reminder.viewButton.title" = "ดู%1$@";
 "welcome.dismissButton.title" = "ปิด";
 "welcome.startButton.title" = "เริ่ม";
 "welcome.subtitle.completed" = "ย้อนดูข้อความ อีโมจิ และผู้คนที่คุณคุยด้วย";
