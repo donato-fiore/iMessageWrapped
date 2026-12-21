@@ -47,6 +47,10 @@
     return self;
 }
 
+- (UIColor *)accentColor {
+    return [UIColor systemYellowColor];
+}
+
 - (NSString *)comparisonWithPeriod:(NSString *)prior {
     double current = _counts[0].doubleValue;
     double previous = _counts[1].doubleValue;
