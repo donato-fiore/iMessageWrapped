@@ -58,6 +58,41 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 - (UIImage *)contactImage { return self.contact.contactImage; }
 @end
 
+#ifdef IMW_DEMO
+static int IMWOpenDemoDatabase(sqlite3 **db) {
+    int status = sqlite3_open(":memory:", db);
+    if (status != SQLITE_OK) return status;
+
+    // Generate three years of conversations using local dates and Apple's reference epoch.
+    const char *sql =
+        "CREATE TABLE chat(chat_identifier TEXT, style INTEGER DEFAULT 45);"
+        "INSERT INTO chat(chat_identifier) VALUES "
+        "('Alex Rivera'),('Sam Chen'),('Maya Brooks'),('Theo Park'),"
+        "('Nina Patel'),('Jamie Reed'),('Kai Morgan'),('Ivy Kim'),"
+        "('Leo Davis'),('Zoe Bell'),('Ari Shah'),('Noah Gray'),"
+        "('Mia Ortiz'),('Finn Lee'),('Luca Rossi'),('Ada West');"
+        "CREATE TABLE message(date INTEGER, is_from_me INTEGER, handle_id INTEGER, text TEXT);"
+        "CREATE TEMP TABLE calendar AS WITH RECURSIVE days(d) AS ("
+        "  SELECT date('now','localtime','start of year','-2 years')"
+        "  UNION ALL SELECT date(d,'+1 day') FROM days WHERE d < date('now','localtime')"
+        ") SELECT strftime('%s',d,'utc') - 978307200 + 43200 AS noon, "
+        "       CAST(strftime('%j',d) AS INTEGER) AS day, CAST(strftime('%Y',d) AS INTEGER) AS year FROM days;"
+        "WITH RECURSIVE slots(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM slots WHERE n < 32) "
+        "INSERT INTO message "
+        "SELECT noon + n * 60, "
+        "       (n + day) % 5 < 2, c.rowid, "
+        "       CASE (n + day / 5) % 11 WHEN 1 THEN '😂' WHEN 2 THEN '❤️' WHEN 3 THEN '😂🔥' "
+        "                   WHEN 4 THEN '✨' WHEN 5 THEN '🥳❤️' ELSE 'Hey' END "
+        "FROM calendar CROSS JOIN slots CROSS JOIN chat c "
+        "WHERE (day + c.rowid) % (101 / c.rowid) <> 0 "
+        "AND (c.rowid = 1 OR (day + c.rowid) % 3 <> 0) "
+        "AND n * c.rowid <= 8 + (day / 7 + year * 5) % 25;"
+        "CREATE TABLE chat_message_join AS SELECT rowid AS message_id, handle_id AS chat_id FROM message;"
+        "CREATE INDEX by_message ON chat_message_join(message_id);";
+    return sqlite3_exec(*db, sql, NULL, NULL, NULL);
+}
+#endif
+
 @implementation IMWMessageDatabase {
     sqlite3 *_db;
     NSString *_messageSource;
@@ -68,6 +103,13 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
     self = [super init];
 
     if (self) {
+#ifdef IMW_DEMO
+        int status = IMWOpenDemoDatabase(&_db);
+        if (status != SQLITE_OK) {
+            if (error) *error = IMWError(1001, @"Failed to create demo data.");
+            return nil;
+        }
+#else
         int status = sqlite3_open_v2(SMS_DB_PATH, &_db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, NULL);
         if (status != SQLITE_OK) {
             if (error) *error = IMWError(1001, @"Failed to open sms.db.");
@@ -75,6 +117,7 @@ static NSString *NSStringForColumn(sqlite3_stmt *stmt, int column) {
 
             return nil;
         }
+#endif
         sqlite3_busy_timeout(_db, 3000);
 
         NSMutableSet<NSString *> *columns = [NSMutableSet set];
