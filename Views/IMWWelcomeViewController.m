@@ -218,6 +218,7 @@
     NSError *error = nil;
     NSArray<NSNumber *> *years = [IMWDatabaseSnapshot availableYearsWithError:&error];
     if (error) NSLog(@"[iMessageWrapped] Failed to load available years: %@", error);
+    if (years.count == 0 && self.snapshot) years = @[@(self.snapshot.year)];
     if (years.count == 0) return @[];
     // During the first week of January, leave out the still-in-progress current year.
     if (![IMWDatabaseSnapshot isWithinFirstWeekOfJanuary]) return years;
