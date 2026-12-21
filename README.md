@@ -2,6 +2,8 @@
 
 Tap the calendar icon in the Messages conversation list to open iMessage Wrapped.
 
+A reminder appears when you open Messages between Dec 1st and Jan 7th.
+
 ## Stats
 
 1. Messages sent/received
